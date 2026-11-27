@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
+import '@fontsource-variable/baloo-2' // spec 012 (AC-142): fuente incluida, sin CDN
 import './shared/ui/theme.css'
 import { installLocalTest } from './features/localtest'
 

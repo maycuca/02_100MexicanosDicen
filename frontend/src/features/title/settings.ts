@@ -1,10 +1,17 @@
 import type { CreateRoomRequest } from '../../shared/api/client'
+import { DEFAULT_THEME, THEME_IDS } from '../../shared/ui/themes'
 
 /** Ajustes de partida de la pantalla de título (spec 003, AC-58). Sin nombres de equipo (AC-57). */
-export type GameSettings = Pick<CreateRoomRequest, 'rounds' | 'targetScore' | 'turnSeconds' | 'autoStrikeOnTimeout'>
+export type GameSettings = Pick<CreateRoomRequest, 'rounds' | 'targetScore' | 'turnSeconds' | 'autoStrikeOnTimeout' | 'theme'>
 
 /** Valores por defecto del contrato (openapi.yaml, CreateRoomRequest). */
-export const DEFAULT_SETTINGS: GameSettings = { rounds: 5, targetScore: 300, turnSeconds: 10, autoStrikeOnTimeout: true } // spec 010, AC-134: turno de 10 s
+export const DEFAULT_SETTINGS: GameSettings = {
+  rounds: 5,
+  targetScore: 300,
+  turnSeconds: 10, // spec 010, AC-134: turno de 10 s
+  autoStrikeOnTimeout: true,
+  theme: DEFAULT_THEME, // spec 012, AC-146
+}
 
 const range = (from: number, to: number, step: number) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
@@ -34,6 +41,7 @@ export function loadSettings(): GameSettings {
     targetScore: pick(v.targetScore, TARGET_OPTIONS, DEFAULT_SETTINGS.targetScore),
     turnSeconds: pick(v.turnSeconds, TURN_OPTIONS, DEFAULT_SETTINGS.turnSeconds),
     autoStrikeOnTimeout: typeof v.autoStrikeOnTimeout === 'boolean' ? v.autoStrikeOnTimeout : DEFAULT_SETTINGS.autoStrikeOnTimeout,
+    theme: pick(v.theme, THEME_IDS, DEFAULT_SETTINGS.theme),
   }
 }
 

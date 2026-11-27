@@ -21,7 +21,7 @@ public final class RoomProjections {
 
     public static RoomState publicState(Room room) {
         return new RoomState(room.code(), room.status(), room.presenterConnected(), room.turnSeconds(),
-                room.autoStrikeOnTimeout(), room.soundEnabled(), room.totalRounds(),
+                room.autoStrikeOnTimeout(), room.soundEnabled(), room.theme(), room.totalRounds(),
                 room.targetScore(), teams(room), room.currentRound().map(r -> round(r, room.status())).orElse(null),
                 room.winner().orElse(null), room.version());
     }
@@ -33,7 +33,7 @@ public final class RoomProjections {
                         .toList())
                 .orElse(List.of());
         return new PresenterRoomState(room.code(), room.status(), room.presenterConnected(), room.turnSeconds(),
-                room.autoStrikeOnTimeout(), room.soundEnabled(), room.totalRounds(),
+                room.autoStrikeOnTimeout(), room.soundEnabled(), room.theme(), room.totalRounds(),
                 room.targetScore(), teams(room), room.currentRound().map(r -> round(r, room.status())).orElse(null),
                 room.winner().orElse(null), room.version(), board);
     }

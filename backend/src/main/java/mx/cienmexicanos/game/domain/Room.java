@@ -45,6 +45,8 @@ public final class Room {
     private long version;
     private Instant lastActivity;
     private boolean soundEnabled = true;
+    /** Spec 012 (AC-147): no cambia durante la vida de la sala (la revancha lo conserva). */
+    private final Theme theme;
 
     /** Sala con el temporizador por defecto: 20 s y X automática al vencer (AC-46). */
     public Room(String code, String teamAName, String teamBName, int totalRounds, int targetScore, Instant now) {
@@ -54,6 +56,12 @@ public final class Room {
     /** AC-02, AC-46. */
     public Room(String code, String teamAName, String teamBName, int totalRounds, int targetScore, int turnSeconds,
                 boolean autoStrikeOnTimeout, Instant now) {
+        this(code, teamAName, teamBName, totalRounds, targetScore, turnSeconds, autoStrikeOnTimeout, Theme.DEFAULT, now);
+    }
+
+    /** AC-02, AC-46; spec 012 AC-147: tema visual de la sala. */
+    public Room(String code, String teamAName, String teamBName, int totalRounds, int targetScore, int turnSeconds,
+                boolean autoStrikeOnTimeout, Theme theme, Instant now) {
         if (totalRounds < GameRules.MIN_ROUNDS || totalRounds > GameRules.MAX_ROUNDS) {
             throw new GameException(ErrorCode.VALIDATION_ERROR, "rounds debe estar entre 3 y 8");
         }
@@ -70,6 +78,7 @@ public final class Room {
         this.targetScore = targetScore;
         this.turnSeconds = turnSeconds;
         this.autoStrikeOnTimeout = autoStrikeOnTimeout;
+        this.theme = theme == null ? Theme.DEFAULT : theme;
         teams.put(TeamId.A, new Team(TeamId.A, requireTeamName(teamAName)));
         teams.put(TeamId.B, new Team(TeamId.B, requireTeamName(teamBName)));
         this.lastActivity = now;
@@ -97,6 +106,7 @@ public final class Room {
     public boolean autoStrikeOnTimeout() { return autoStrikeOnTimeout; }
     /** AC-53. */
     public boolean soundEnabled() { return soundEnabled; }
+    public Theme theme() { return theme; }
     /** AC-47: vencimiento vigente del turno, si hay. */
     public Optional<Instant> turnDeadline() { return currentRound().flatMap(Round::turnDeadline); }
     public Team team(TeamId id) { return teams.get(id); }

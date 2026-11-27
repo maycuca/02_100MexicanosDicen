@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Client, IMessage } from '@stomp/stompjs'
+import { applyTheme } from '../ui/themes'
 import { api, ApiError, type PresenterRoomState, type RoomState } from '../api/client'
 import { createStompClient, type Credentials } from './stompClient'
 import { destinations, type GameEvent, type RealtimeError } from './messages'
@@ -80,6 +81,12 @@ export function useRoomState(code: string, opts: Options = { credentials: null }
   useEffect(() => {
     onEventRef.current = opts.onEvent
   })
+
+  // Spec 012 (AC-148): toda pantalla de la sala usa el tema que eligió la TV.
+  const theme = state?.theme
+  useEffect(() => {
+    if (theme) applyTheme(theme)
+  }, [theme])
 
   const applySnapshot = useCallback((s: RoomState) => {
     if (isRoomState(s)) setState((prev) => newest(prev, s))

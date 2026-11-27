@@ -5,6 +5,7 @@ import { ApiError, api, errorMessage, messageForCode, type RoomState, type TeamI
 import { session } from '../../shared/session/session'
 import { orderedTeams, playerName, teamColor } from '../../shared/game/display'
 import { GameLogo } from '../../shared/ui/GameLogo'
+import { applyTheme } from '../../shared/ui/themes'
 
 /**
  * Unirse a la sala (T501, AC-05…AC-07). Si ya hay sesión válida, va directo a jugar (AC-09).
@@ -38,7 +39,9 @@ export function JoinPage() {
     api
       .getRoom(code)
       .then((r) => {
-        if (!cancelled) setRoom(r)
+        if (cancelled) return
+        setRoom(r)
+        applyTheme(r.theme) // spec 012, AC-148
       })
       .catch((err: unknown) => {
         if (!cancelled && err instanceof ApiError && err.status === 404) setRoomError(messageForCode('ROOM_NOT_FOUND'))

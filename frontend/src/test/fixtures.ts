@@ -11,6 +11,7 @@ export function lobbyState(overrides: Partial<RoomState> = {}): RoomState {
     turnSeconds: 20,
     autoStrikeOnTimeout: true,
     soundEnabled: true,
+    theme: 'CEMPASUCHIL',
     totalRounds: 5,
     targetScore: 300,
     teams: [

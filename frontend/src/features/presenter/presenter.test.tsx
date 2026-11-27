@@ -17,6 +17,15 @@ afterEach(() => {
   localStorage.clear()
 })
 
+describe('spec 012 AC-148 tema de la sala', () => {
+  it('el presentador aplica el tema que trae el estado de la sala', async () => {
+    session.setPresenterToken('KDMZ', 'tok')
+    mockFetch([{ path: '/api/rooms/KDMZ/presenter-view', body: { ...presenterFaceOff(), theme: 'MERCADO' } }])
+    renderRoute('/host/KDMZ')
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('mercado'))
+  })
+})
+
 describe('HostPage (T404)', () => {
   it('AC-30 canjea el claim una sola vez, guarda el token y limpia la URL', async () => {
     const { calls } = mockFetch([
@@ -368,6 +377,18 @@ describe('HostPage: cara a cara automático (spec 006, T1111)', () => {
     mockFetch([{ path: '/api/rooms/KDMZ/presenter-view', body: presenterFaceOff() }])
     renderRoute('/host/KDMZ')
     expect(await screen.findByRole('button', { name: 'Revelar Toalla, 30 puntos' })).toBeDisabled()
+  })
+
+  it('spec 012 AC-151 el botón muestra "<equipo> · pasa el turno" sin «Falló»; el nombre accesible lo conserva', async () => {
+    session.setPresenterToken('KDMZ', 'tok')
+    mockFetch([{
+      path: '/api/rooms/KDMZ/presenter-view',
+      body: faceOffWith({ activeTeam: 'B', faceOff: { playerA: PLAYER_B.id, playerB: PLAYER_B.id, buzzWinner: PLAYER_B.id, firstTeam: 'B', firstAnswerPosition: null } }),
+    }])
+    renderRoute('/host/KDMZ')
+    const btn = await screen.findByRole('button', { name: 'Falló Las Gorditas · pasa el turno' })
+    expect(btn).toHaveTextContent(/^Las Gorditas · pasa el turno$/)
+    expect(btn.textContent).not.toMatch(/Falló/)
   })
 
   it('AC-102 primer intento: "Falló <equipo> · pasa el turno"', async () => {

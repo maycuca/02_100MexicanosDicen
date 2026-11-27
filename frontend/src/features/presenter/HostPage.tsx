@@ -532,12 +532,20 @@ function ControlPanel({
             className={`btn btn--big ${faceOff ? "btn--miss" : "btn--danger"}`}
             disabled={busy || !active}
             aria-describedby={active ? undefined : "strike-help"}
+            // Spec 012 (AC-151): sin «Falló» visible; el nombre accesible lo conserva y contiene el texto visible.
+            aria-label={
+              faceOff
+                ? active
+                  ? `Falló ${activeName} · ${secondAttempt ? "termina el cara a cara" : "pasa el turno"}`
+                  : "Falló (sin equipo en turno)"
+                : undefined
+            }
             onClick={() => run(() => api.markStrike(code, token))}
           >
             {faceOff
               ? active
-                ? `Falló ${activeName} · ${secondAttempt ? "termina el cara a cara" : "pasa el turno"}`
-                : "Falló (sin equipo en turno)"
+                ? `${activeName} · ${secondAttempt ? "termina el cara a cara" : "pasa el turno"}`
+                : "Sin equipo en turno"
               : active
                 ? ` X para ${activeName}`
                 : " X (sin equipo en turno)"}

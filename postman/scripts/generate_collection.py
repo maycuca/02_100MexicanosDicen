@@ -40,6 +40,7 @@ function expectRoomState(s) {
   pm.expect(s.turnSeconds === 0 || (s.turnSeconds >= 10 && s.turnSeconds <= 60), 'turnSeconds 0 | 10–60').to.be.true;
   pm.expect(s.autoStrikeOnTimeout, 'autoStrikeOnTimeout').to.be.a('boolean');
   pm.expect(s.soundEnabled, 'soundEnabled').to.be.a('boolean');
+  pm.expect(['CEMPASUCHIL', 'FERIA', 'TALAVERA', 'MERCADO', 'OSCURO'], 'theme (spec 012)').to.include(s.theme);
   pm.expect(s.teams, 'teams').to.be.an('array').with.lengthOf(2);
   s.teams.forEach(t => {
     pm.expect(TEAM).to.include(t.id);
@@ -200,9 +201,17 @@ pm.test('AC-46 AC-53 AC-134 por defecto: turnSeconds 10, autoStrikeOnTimeout tru
   pm.expect(b.state.autoStrikeOnTimeout).to.equal(true);
   pm.expect(b.state.soundEnabled).to.equal(true);
 });
+pm.test('spec 012 AC-147 tema por defecto: CEMPASUCHIL', () => pm.expect(b.state.theme).to.equal('CEMPASUCHIL'));
 pm.test('AC-01 código distinto al de la otra sala activa', () => pm.expect(b.code).to.not.equal(pm.collectionVariables.get('roomCode')));
 pm.collectionVariables.set('otherPresenterToken', b.presenterToken);
 pm.collectionVariables.set('otherRoomCode', b.code);
+"""),
+    ("02 sala", "createRoom con tema OSCURO (spec 012, AC-147)", "POST", "/api/rooms", {"theme": "OSCURO"}, {}, """
+pm.test('HTTP 201', () => pm.response.to.have.status(201));
+pm.test('AC-147 el estado trae el tema elegido', () => pm.expect(pm.response.json().state.theme).to.equal('OSCURO'));
+"""),
+    ("02 sala", "createRoom con tema desconocido → 400 (spec 012, AC-147)", "POST", "/api/rooms", {"theme": "MORADO"}, {}, """
+expectProblem(400);
 """),
     ("02 sala", "createRoom inválida → 400 (AC-02)", "POST", "/api/rooms", {"rounds": 9}, {}, """
 expectProblem(400);
@@ -902,7 +911,7 @@ def build() -> dict:
         "info": {
             "name": "Cien Mexicanos API",
             "description": (
-                "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.10.0, specs 001, 002, 003, 005, 006, 008, 010 y 011). "
+                "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.11.0, specs 001, 002, 003, 005, 006, 008, 010, 011 y 012). "
                 "Ejecutar completo y en orden contra un backend recién levantado. Regenerar al cambiar el contrato: "
                 "python3 postman/scripts/generate_collection.py"
             ),

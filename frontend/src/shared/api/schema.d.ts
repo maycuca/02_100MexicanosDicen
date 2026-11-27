@@ -427,6 +427,12 @@ export interface components {
             /** @example 5173 */
             frontendPort: number;
         };
+        /**
+         * @description Tema visual (spec 012, AC-146): CEMPASUCHIL (Noche de cempasúchil, por defecto), FERIA (Atardecer de feria),
+         *     TALAVERA (Terracota y talavera), MERCADO (Mercado de día, claro), OSCURO (Modo oscuro, negro total).
+         * @enum {string}
+         */
+        Theme: "CEMPASUCHIL" | "FERIA" | "TALAVERA" | "MERCADO" | "OSCURO";
         CreateRoomRequest: {
             /**
              * @description Opcional; desde la spec 003 los nombra el capitán
@@ -452,6 +458,11 @@ export interface components {
              * @default true
              */
             autoStrikeOnTimeout: boolean;
+            /**
+             * @description Tema visual de la sala para TV, presentador y jugadores (spec 012, AC-147)
+             * @default CEMPASUCHIL
+             */
+            theme: components["schemas"]["Theme"];
         };
         CreateRoomResponse: {
             code: components["schemas"]["RoomCode"];
@@ -580,6 +591,7 @@ export interface components {
             autoStrikeOnTimeout: boolean;
             /** @description Sonido de la TV activado (AC-53) */
             soundEnabled: boolean;
+            theme: components["schemas"]["Theme"];
             totalRounds: number;
             targetScore: number;
             teams: components["schemas"]["Team"][];

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cien Mexicanos API
-  version: 0.10.0
+  version: 0.11.0
   description: |
     API REST del juego "Cien Mexicanos" (spec 001-juego-base).
     Las acciones del presentador requieren el header `X-Presenter-Token`.
@@ -457,6 +457,13 @@ components:
         backendPort: { type: integer, examples: [8080] }
         frontendPort: { type: integer, examples: [5173] }
 
+    Theme:
+      type: string
+      description: |
+        Tema visual (spec 012, AC-146): CEMPASUCHIL (Noche de cempasúchil, por defecto), FERIA (Atardecer de feria),
+        TALAVERA (Terracota y talavera), MERCADO (Mercado de día, claro), OSCURO (Modo oscuro, negro total).
+      enum: [CEMPASUCHIL, FERIA, TALAVERA, MERCADO, OSCURO]
+
     CreateRoomRequest:
       type: object
       properties:
@@ -474,6 +481,10 @@ components:
           type: boolean
           default: true
           description: Al vencer el temporizador se aplica una X al equipo en turno (AC-48)
+        theme:
+          allOf: [{ $ref: "#/components/schemas/Theme" }]
+          default: CEMPASUCHIL
+          description: Tema visual de la sala para TV, presentador y jugadores (spec 012, AC-147)
 
     CreateRoomResponse:
       type: object
@@ -644,7 +655,7 @@ components:
 
     RoomState:
       type: object
-      required: [code, status, totalRounds, targetScore, teams, presenterConnected, turnSeconds, autoStrikeOnTimeout, soundEnabled, version]
+      required: [code, status, totalRounds, targetScore, teams, presenterConnected, turnSeconds, autoStrikeOnTimeout, soundEnabled, theme, version]
       properties:
         code: { $ref: "#/components/schemas/RoomCode" }
         status: { $ref: "#/components/schemas/RoomStatus" }
@@ -654,6 +665,7 @@ components:
         turnSeconds: { type: integer, description: "0 = sin temporizador (AC-46)" }
         autoStrikeOnTimeout: { type: boolean }
         soundEnabled: { type: boolean, description: Sonido de la TV activado (AC-53) }
+        theme: { $ref: "#/components/schemas/Theme" }
         totalRounds: { type: integer }
         targetScore: { type: integer }
         teams:

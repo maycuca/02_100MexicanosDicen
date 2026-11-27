@@ -217,7 +217,10 @@ describe('modal de AJUSTES (T812)', () => {
   })
 
   it('AC-57 / AC-58 el siguiente EMPEZAR usa los ajustes guardados (también tras recargar)', async () => {
-    localStorage.setItem('cm:settings', JSON.stringify({ rounds: 3, targetScore: 600, turnSeconds: 0, autoStrikeOnTimeout: false }))
+    localStorage.setItem(
+      'cm:settings',
+      JSON.stringify({ rounds: 3, targetScore: 600, turnSeconds: 0, autoStrikeOnTimeout: false, theme: 'MERCADO' }),
+    )
     const { calls } = mockCreate()
     const user = userEvent.setup()
     renderRoute('/')
@@ -229,11 +232,37 @@ describe('modal de AJUSTES (T812)', () => {
       targetScore: 600,
       turnSeconds: 0,
       autoStrikeOnTimeout: false,
+      theme: 'MERCADO', // spec 012, AC-147: el tema viaja con la sala
     })
   })
 
+  it('spec 012 AC-146 selector «Tema»: Noche de cempasúchil por defecto, ←/→ recorren los cinco, vista previa y se guarda', async () => {
+    // jsdom no carga index.html: se agrega el <meta theme-color> que la app actualiza.
+    const meta = Object.assign(document.createElement('meta'), { name: 'theme-color', content: '#fff4e0' })
+    document.head.append(meta)
+    const user = userEvent.setup()
+    renderRoute('/')
+    expect(document.documentElement.dataset.theme).toBe('cempasuchil')
+    const dialog = await openSettings(user)
+    const theme = within(dialog).getByRole('spinbutton', { name: 'Tema' })
+    expect(theme).toHaveAttribute('aria-valuetext', 'Noche de cempasúchil')
+    theme.focus()
+    const seen = []
+    for (let i = 0; i < 4; i++) {
+      await user.keyboard('{ArrowRight}')
+      seen.push(theme.getAttribute('aria-valuetext'))
+    }
+    expect(seen).toEqual(['Atardecer de feria', 'Terracota y talavera', 'Mercado de día', 'Modo oscuro'])
+    expect(document.documentElement.dataset.theme).toBe('oscuro')
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#000000')
+    expect(loadSettings().theme).toBe('OSCURO')
+    await user.keyboard('{ArrowRight}')
+    expect(theme).toHaveAttribute('aria-valuetext', 'Modo oscuro') // tope
+    meta.remove()
+  })
+
   it('AC-58 ignora ajustes guardados fuera de rango o corruptos', () => {
-    localStorage.setItem('cm:settings', JSON.stringify({ rounds: 12, targetScore: 'x', turnSeconds: 7, autoStrikeOnTimeout: 'sí' }))
+    localStorage.setItem('cm:settings', JSON.stringify({ rounds: 12, targetScore: 'x', turnSeconds: 7, autoStrikeOnTimeout: 'sí', theme: 'MORADO' }))
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS)
     localStorage.setItem('cm:settings', '{no es json')
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS)

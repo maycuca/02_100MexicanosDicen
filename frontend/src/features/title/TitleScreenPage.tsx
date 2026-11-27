@@ -4,6 +4,7 @@ import { api, errorMessage } from '../../shared/api/client'
 import { session } from '../../shared/session/session'
 import { useMenuSounds } from '../../shared/audio/useMenuSounds'
 import { GameLogo } from '../../shared/ui/GameLogo'
+import { applyTheme } from '../../shared/ui/themes'
 import { SettingsModal } from './SettingsModal'
 import { TitleBackdrop } from './TitleBackdrop'
 import { loadSettings, saveSettings, turnLabel, type GameSettings } from './settings'
@@ -27,6 +28,8 @@ export function TitleScreenPage() {
   const [selected, setSelected] = useState(0)
   const [settings, setSettings] = useState<GameSettings>(loadSettings)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  // Spec 012 (AC-146): vista previa del tema elegido en AJUSTES.
+  useEffect(() => applyTheme(settings.theme), [settings.theme])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const sound = useMenuSounds()

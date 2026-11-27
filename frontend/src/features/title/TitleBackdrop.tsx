@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 // Fondo original de la pantalla de título (AC-55): rayos de escenario que giran, dos reflectores,
 // guirnaldas de papel picado que ondean y destellos. Todo en CSS; con prefers-reduced-motion queda quieto (AC-60).
 
-const FLAG_COLORS = ['#ff4f8b', '#ffd166', '#2ec4b6', '#ff6b35', '#9b5de5', '#06d6a0', '#f15bb5']
+const FLAG_COLORS = ['#ff4f8b', '#ffd166', '#2ec4b6', '#ff6b35', '#ff9f1c', '#06d6a0', '#e63946']
 const FLAGS_TOP = 16
 const FLAGS_LOW = 12
 

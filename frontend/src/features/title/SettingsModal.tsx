@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import type { MenuSound } from '../../shared/audio/useMenuSounds'
+import { THEME_IDS, themeLabel } from '../../shared/ui/themes'
 import { DEFAULT_SETTINGS, ROUND_OPTIONS, TARGET_OPTIONS, TURN_OPTIONS, turnLabel, type GameSettings } from './settings'
 
 type Props = {
@@ -211,6 +212,16 @@ export function SettingsModal({ settings, onChange, onClose, sound, play, localT
             disabled={noTimer}
             onStep={(d) => update({ autoStrikeOnTimeout: d > 0 })}
             hint={noTimer ? 'Necesita temporizador' : 'Marca una X al acabarse el tiempo'}
+          />
+          {/* Spec 012 (AC-146): el tema viaja con la sala; aquí se ve al instante como vista previa. */}
+          <SelectorRow
+            label="Tema"
+            valueText={themeLabel(settings.theme)}
+            kind={{ role: 'spinbutton', now: THEME_IDS.indexOf(settings.theme) + 1, min: 1, max: THEME_IDS.length }}
+            atMin={THEME_IDS.indexOf(settings.theme) <= 0}
+            atMax={THEME_IDS.indexOf(settings.theme) >= THEME_IDS.length - 1}
+            onStep={(d) => update({ theme: step(THEME_IDS, settings.theme, d) })}
+            hint="Para la TV, el presentador y los jugadores"
           />
           {sound.supported && (
             <SelectorRow

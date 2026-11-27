@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from 'react'
 
-const COLORS = ['var(--cm-gold)', 'var(--cm-accent)', 'var(--cm-team-a)', 'var(--cm-team-b)', '#ff6fb5', '#8fd3ff']
+const COLORS = ['var(--cm-gold)', 'var(--cm-accent)', 'var(--cm-team-a)', 'var(--cm-team-b)', '#ff6fb5', '#ffe08a']
 
 /** Pseudoaleatorio determinista: el confeti no cambia entre renders. */
 function rand(seed: number): number {

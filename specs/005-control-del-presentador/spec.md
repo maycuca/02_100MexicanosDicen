@@ -47,7 +47,7 @@
   - El turno pasa al rival. Si el rival también falla, el turno vuelve al primero, y así hasta que el presentador asigne el control.
 
   Reemplaza AC-42 y C-3. Las X solo existen en `PLAYING` y `STEAL`.
-- **AC-86** En `FACE_OFF`, el botón del presentador dice **"Falló <equipo> · pasa el turno"** (mismo endpoint `markStrike`). La TV no muestra la X gigante: su línea de estado dice "¡Pasa a <rival>!" y suena un aviso corto distinto al de la X.
+- **AC-86** En `FACE_OFF`, el botón del presentador dice **"Falló <equipo> · pasa el turno"** (mismo endpoint `markStrike`). **Ajuste (spec 012, AC-151, 2026-11-27):** el texto visible es "<equipo> · pasa el turno"; "Falló …" queda en el nombre accesible. La TV no muestra la X gigante: su línea de estado dice "¡Pasa a <rival>!" y suena un aviso corto distinto al de la X.
 
 ### US-22 TV más limpia y con júbilo
 - **AC-87** En el tablero, los puntos de la ronda se muestran como un número sin la etiqueta "Bote" (`aria-label` "Puntos de la ronda").

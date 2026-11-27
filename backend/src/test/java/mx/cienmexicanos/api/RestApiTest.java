@@ -330,6 +330,21 @@ class RestApiTest {
     }
 
     @Test
+    @DisplayName("spec 012 AC-147 tema: CEMPASUCHIL por defecto; el elegido se refleja en el estado público y del presentador; desconocido → 400")
+    void theme() throws Exception {
+        mvc.perform(post("/api/rooms")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.state.theme").value("CEMPASUCHIL"));
+        for (String theme : new String[] {"CEMPASUCHIL", "FERIA", "TALAVERA", "MERCADO", "OSCURO"}) {
+            Created c = createRoom("{\"theme\":\"" + theme + "\"}");
+            mvc.perform(get("/api/rooms/" + c.code())).andExpect(jsonPath("$.theme").value(theme));
+            mvc.perform(get("/api/rooms/" + c.code() + "/presenter-view").header(PT, c.token()))
+                    .andExpect(jsonPath("$.theme").value(theme));
+        }
+        mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON).content("{\"theme\":\"MORADO\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("spec 002 AC-46 turnSeconds 1–9, negativo o > 60 → 400 VALIDATION_ERROR")
     void timerValidation() throws Exception {
         for (String value : new String[] {"1", "9", "-1", "61"}) {

@@ -7,6 +7,7 @@ import {
   logo,
   menuItem,
   openTitle,
+  openSettings,
   readSettings,
   ROOM_URL,
   settingsDialog,
@@ -231,6 +232,27 @@ test.describe('T822 pantalla de título', () => {
       await context.close()
     }
   })
+
+  for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720], [390, 844], [375, 667], [844, 390]]) {
+    test(`spec 012 AC-150 AJUSTES cabe sin scroll a ${width}×${height}`, async ({ browser }, testInfo) => {
+      test.skip(testInfo.project.name !== 'presenter-desktop', 'abre su propio contexto; basta un proyecto')
+      const context = await browser.newContext({ viewport: { width, height } })
+      const page = await context.newPage()
+      try {
+        await openTitle(page)
+        const dialog = await openSettings(page)
+        await page.waitForTimeout(450) // animación de entrada del modal
+        const panel = dialog.locator('.settings__panel')
+        const size = await panel.evaluate((n) => ({ sh: n.scrollHeight, ch: n.clientHeight, sw: n.scrollWidth, cw: n.clientWidth }))
+        expect(size.sh, 'sin scroll vertical').toBeLessThanOrEqual(size.ch + 1)
+        expect(size.sw, 'sin scroll horizontal').toBeLessThanOrEqual(size.cw + 1)
+        await expect(dialog.getByRole('button', { name: 'Volver' })).toBeInViewport()
+        await expect(dialog.getByRole('spinbutton', { name: 'Tema' })).toBeInViewport()
+      } finally {
+        await context.close()
+      }
+    })
+  }
 
   test('AC-60 con prefers-reduced-motion no hay animaciones de entrada ni de fondo', async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name !== 'presenter-desktop', 'abre su propio contexto; basta un proyecto')

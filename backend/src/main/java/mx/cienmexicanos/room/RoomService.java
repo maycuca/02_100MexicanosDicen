@@ -40,7 +40,7 @@ public class RoomService {
         CreateRoomRequest r = request == null ? CreateRoomRequest.defaults() : request;
         Room created = registry.create(code -> new Room(code, r.teamANameOrDefault(), r.teamBNameOrDefault(),
                 r.roundsOrDefault(), r.targetScoreOrDefault(), r.turnSecondsOrDefault(),
-                r.autoStrikeOnTimeoutOrDefault(), clock.instant()));
+                r.autoStrikeOnTimeoutOrDefault(), r.themeOrDefault(), clock.instant()));
         return runner.read(created.code(), room -> new CreateRoomResponse(room.code(), room.hostToken().toString(),
                 room.claimToken().toString(), RoomProjections.presenterState(room)));
     }
