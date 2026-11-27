@@ -1150,3 +1150,7 @@ dialog.confirm { border: 4px solid var(--cm-gold); box-shadow: 0 8px 0 var(--cm-
   .selector__arrow { min-height: 36px; }
   .settings__actions .game-btn { min-height: 40px; padding: 0.45em 1.2em; }
 }
+
+/* Spec 012 (AC-142): resultados con la fuente redonda. */
+.game-over__title { font-family: var(--cm-font-display); font-weight: 800; -webkit-text-stroke: 0.04em var(--cm-outline); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--cm-outline); }
+.play-result__team { font-family: var(--cm-font-display); font-weight: 700; }

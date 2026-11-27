@@ -209,7 +209,9 @@ class StompIntegrationTest {
             playerView = next(anaState);
         }
         String hiddenText = presenterFaceOff.get("presenterBoard").get(0).get("text").asString();
-        assertThat(playerView.toString()).doesNotContain(hiddenText).doesNotContain("presenterBoard");
+        // La pregunta es pública y puede contener la respuesta ("Menciona un personaje de Shrek" → "Shrek"): se excluye.
+        String withoutQuestion = playerView.toString().replaceAll("\"question\":\"[^\"]*\"", "");
+        assertThat(withoutQuestion).doesNotContain(hiddenText).doesNotContain("presenterBoard");
         assertThat(faceOff.get("round").get("faceOff").get("playerA").asString())
                 .isEqualTo(ana.get("player").get("id").asString());
 

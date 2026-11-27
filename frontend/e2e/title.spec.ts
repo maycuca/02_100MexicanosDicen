@@ -125,8 +125,8 @@ test.describe('T822 pantalla de título', () => {
       const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
       await context.addInitScript((on: boolean) => {
         try {
-          if (on) localStorage.setItem('cm:sound', 'on') // preferencia de AC-52
-          else localStorage.removeItem('cm:sound')
+          // AC-52; spec 010 AC-133: activado por defecto, solo 'off' lo apaga.
+          localStorage.setItem('cm:sound', on ? 'on' : 'off')
         } catch {
           /* sin almacenamiento */
         }

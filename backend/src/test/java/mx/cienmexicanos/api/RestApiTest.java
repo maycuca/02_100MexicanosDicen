@@ -233,7 +233,9 @@ class RestApiTest {
 
             // AC-25: la vista pública no contiene el texto de la respuesta oculta
             String publicJson = mvc.perform(get("/api/rooms/" + c.code())).andReturn().getResponse().getContentAsString();
-            assertThat(publicJson).doesNotContain(topText).doesNotContain("answerId");
+            // La pregunta es pública y puede contener la respuesta ("… de Harry Potter" → "Harry"): se excluye.
+            String withoutQuestion = publicJson.replaceAll("\"question\":\"[^\"]*\"", "");
+            assertThat(withoutQuestion).doesNotContain(topText).doesNotContain("answerId");
 
             // spec 006 AC-100: en el cara a cara no se revela sin buzzer (el buzz es por STOMP; aquí se corrige el control)
             presenterPost(c, "/rounds/current/answers/" + top + "/reveal").andExpect(status().isConflict())

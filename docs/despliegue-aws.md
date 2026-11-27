@@ -20,7 +20,7 @@ sudo usermod -aG docker ubuntu && exit   # vuelve a entrar para aplicar el grupo
 ## 3. Levantar el juego
 ```bash
 git clone <url-del-repo> cien-mexicanos && cd cien-mexicanos
-git switch feat/009-despliegue-aws        # o main, cuando se haga merge
+git switch main
 cp .env.example .env && nano .env         # PUBLIC_IP=<IP pública>
 docker compose up -d --build
 curl http://localhost/actuator/health     # {"status":"UP",...}
