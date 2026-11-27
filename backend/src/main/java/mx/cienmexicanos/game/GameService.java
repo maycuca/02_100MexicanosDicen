@@ -56,6 +56,14 @@ public class GameService {
         });
     }
 
+    /** Spec 011, AC-136: reiniciar el cara a cara (misma pregunta y designados). */
+    public PresenterRoomState resetFaceOff(String code) {
+        return runner.execute(code, room -> {
+            room.resetFaceOff();
+            return RoomProjections.presenterState(room);
+        });
+    }
+
     /** Spec 005, AC-80, AC-81: iniciar, parar o restablecer el temporizador. */
     public PresenterRoomState controlTimer(String code, TimerAction action) {
         return runner.execute(code, room -> {

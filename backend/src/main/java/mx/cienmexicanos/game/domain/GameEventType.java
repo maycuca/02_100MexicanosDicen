@@ -28,5 +28,7 @@ public enum GameEventType {
     /** Spec 005, AC-91. */
     ROOM_CLOSED,
     /** Spec 008, AC-122. */
-    QUESTION_CHANGED
+    QUESTION_CHANGED,
+    /** Spec 011, AC-136. */
+    FACE_OFF_RESET
 }

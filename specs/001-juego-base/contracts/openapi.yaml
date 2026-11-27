@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cien Mexicanos API
-  version: 0.9.0
+  version: 0.10.0
   description: |
     API REST del juego "Cien Mexicanos" (spec 001-juego-base).
     Las acciones del presentador requieren el header `X-Presenter-Token`.
@@ -282,6 +282,21 @@ paths:
       tags: [game]
       operationId: changeQuestion
       summary: Cambiar la pregunta de la ronda (spec 008, AC-122). Solo en FACE_OFF sin respuestas reveladas; sin preguntas disponibles → 409 NO_MORE_QUESTIONS
+      responses:
+        "200": { $ref: "#/components/responses/PresenterState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/rooms/{code}/rounds/current/face-off/reset:
+    parameters:
+      - $ref: "#/components/parameters/RoomCode"
+      - $ref: "#/components/parameters/PresenterToken"
+    post:
+      tags: [game]
+      operationId: resetFaceOff
+      summary: Reiniciar el cara a cara de la ronda (spec 011, AC-136). Solo en FACE_OFF sin respuestas reveladas; conserva la pregunta y los designados
       responses:
         "200": { $ref: "#/components/responses/PresenterState" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -691,7 +706,8 @@ components:
           enum: [PLAYER_JOINED, PRESENTER_CLAIMED, PLAYER_LEFT, GAME_STARTED, BUZZ_WON, ANSWER_REVEALED,
                  STRIKE, CONTROL_ASSIGNED, STEAL_STARTED, ROUND_ENDED, GAME_OVER,
                  TURN_CHANGED, TIMER_EXPIRED, SOUND_TOGGLED, TEAM_RENAMED,
-                 TIMER_CHANGED, FACE_OFF_MISS, ROOM_CLOSED, QUESTION_CHANGED]
+                 TIMER_CHANGED, FACE_OFF_MISS, ROOM_CLOSED, QUESTION_CHANGED,
+                 FACE_OFF_RESET]
         version: { type: integer }
         playerId: { type: string, format: uuid }
         team: { $ref: "#/components/schemas/TeamId" }

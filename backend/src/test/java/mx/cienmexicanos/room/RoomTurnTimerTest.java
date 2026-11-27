@@ -111,11 +111,13 @@ class RoomTurnTimerTest {
     }
 
     @Test
-    @DisplayName("spec 005 AC-79 ni el buzz ni el control agendan nada: solo Iniciar agenda el vencimiento")
+    @DisplayName("spec 011 AC-137 el buzz agenda el vencimiento; spec 005 AC-79 el control no agenda nada; Iniciar sí")
     void onlyStartSchedules() {
         String code = faceOffRoom(20, true);
         runner.execute(code, room -> room.buzz(room.currentRound().orElseThrow().faceOff().playerA(),
                 clock.instant()));
+        assertThat(timers.scheduledDeadline(code)).as("spec 011 AC-137").isEqualTo(T0.plusSeconds(20));
+        timer(code, TimerAction.PAUSE);
         runner.execute(code, room -> {
             room.assignControl(TeamId.A, clock.instant());
             return null;
@@ -131,7 +133,7 @@ class RoomTurnTimerTest {
     }
 
     @Test
-    @DisplayName("spec 005 AC-83 AC-85 al vencer en el cara a cara: TIMER_EXPIRED, FACE_OFF_MISS, turno al rival y nada agendado")
+    @DisplayName("spec 005 AC-85 al vencer en el cara a cara: TIMER_EXPIRED, FACE_OFF_MISS, turno al rival y (spec 011 AC-138) se agenda su tiempo completo")
     void expiresAndAutoStrikes() {
         String code = faceOffRoom(20, true);
         runner.execute(code, room -> room.buzz(room.currentRound().orElseThrow().faceOff().playerA(),
@@ -145,14 +147,12 @@ class RoomTurnTimerTest {
         assertThat(fake.runDue(clock.instant())).isEqualTo(1);
 
         assertThat(eventTypes()).containsExactly(GameEventType.TIMER_EXPIRED, GameEventType.FACE_OFF_MISS,
-                GameEventType.TURN_CHANGED);
+                GameEventType.TURN_CHANGED, GameEventType.TIMER_CHANGED);
         assertThat(events().getFirst().team()).isEqualTo(TeamId.A);
         RoomState state = lastPublicState();
         assertThat(state.round().activeTeam()).isEqualTo(TeamId.B);
-        assertThat(state.round().turnDeadline()).as("AC-83 no se reinicia").isNull();
-        assertThat(state.round().timerRemainingMs()).isZero();
-        assertThat(timers.scheduledDeadline(code)).isNull();
-        assertThat(fake.pending()).isEmpty();
+        assertThat(state.round().timerRunning()).as("spec 011 AC-138 se reinicia para el rival").isTrue();
+        assertThat(timers.scheduledDeadline(code)).isEqualTo(clock.instant().plusSeconds(20));
     }
 
     @Test

@@ -224,6 +224,8 @@ class StompIntegrationTest {
         assertThat(won.get("team").asString()).isEqualTo("B");
         // spec 002 AC-35/AC-36: el equipo del buzz queda en turno
         assertThat(nextEvent(events, "TURN_CHANGED").get("team").asString()).isEqualTo("B");
+        // spec 011 AC-137: el buzzer arranca el temporizador
+        assertThat(nextEvent(events, "TIMER_CHANGED").get("team").asString()).isEqualTo("B");
         anaWs.session().send("/app/rooms/" + code + "/buzz", "{}");
         JsonNode afterBuzz = nextState(tvState, "FACE_OFF", v);
         assertThat(afterBuzz.get("round").get("faceOff").get("buzzWinner").asString())

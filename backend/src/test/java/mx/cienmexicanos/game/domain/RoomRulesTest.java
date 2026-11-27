@@ -274,7 +274,8 @@ class RoomRulesTest {
             assertThat(room.version()).isEqualTo(version);
             var events = room.drainEvents();
             assertThat(events).extracting(DomainEvent::type)
-                    .containsExactly(GameEventType.BUZZ_WON, GameEventType.TURN_CHANGED); // spec 002 AC-36
+                    .containsExactly(GameEventType.BUZZ_WON, GameEventType.TURN_CHANGED, // spec 002 AC-36
+                            GameEventType.TIMER_CHANGED); // spec 011 AC-137
             assertThat(events.getFirst()).satisfies(e -> {
                 assertThat(e.playerId()).isEqualTo(fo.playerB());
                 assertThat(e.team()).isEqualTo(TeamId.B);
@@ -323,6 +324,7 @@ class RoomRulesTest {
             assertThat(room.status()).isEqualTo(RoomStatus.PLAYING);
             assertThat(room.drainEvents()).extracting(DomainEvent::type, DomainEvent::team).containsExactly(
                     tuple(GameEventType.ANSWER_REVEALED, TeamId.A), tuple(GameEventType.TURN_CHANGED, TeamId.B),
+                    tuple(GameEventType.TIMER_CHANGED, TeamId.B), // spec 011 AC-138
                     tuple(GameEventType.FACE_OFF_MISS, TeamId.B), tuple(GameEventType.CONTROL_ASSIGNED, TeamId.A),
                     tuple(GameEventType.TURN_CHANGED, TeamId.A));
         }

@@ -275,6 +275,11 @@ abstract class AcceptanceTestBase {
         return post("/api/rooms/" + g.code() + "/rounds/current/question", null, presenter(g.token()));
     }
 
+    /** Spec 011, AC-136: reiniciar el cara a cara. */
+    Resp resetFaceOff(Game g) {
+        return post("/api/rooms/" + g.code() + "/rounds/current/face-off/reset", null, presenter(g.token()));
+    }
+
     /** Spec 005, AC-91: cerrar la sala. */
     Resp closeRoom(Game g) {
         return send("DELETE", "/api/rooms/" + g.code(), null, presenter(g.token()));

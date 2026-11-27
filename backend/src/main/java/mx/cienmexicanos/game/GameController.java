@@ -46,6 +46,12 @@ public class GameController {
         return game.changeQuestion(code);
     }
 
+    /** Spec 011, AC-136 (operationId resetFaceOff). */
+    @PostMapping("/rounds/current/face-off/reset")
+    public PresenterRoomState resetFaceOff(@PathVariable String code) {
+        return game.resetFaceOff(code);
+    }
+
     /** Spec 005, AC-81 (operationId controlTimer). */
     @PostMapping("/rounds/current/timer")
     public PresenterRoomState controlTimer(@PathVariable String code, @Valid @RequestBody TimerRequest request) {

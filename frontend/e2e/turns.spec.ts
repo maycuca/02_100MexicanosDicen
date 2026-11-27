@@ -89,7 +89,7 @@ async function closeAll(t: Partial<Table>) {
 
 const panel = (tv: Page, team: 'A' | 'B') => tv.getByTestId(`team-panel-${team}`)
 const buzzer = (p: Page) => p.getByRole('button', { name: 'Buzzer: presiona para responder primero' })
-const strikeFor = (host: Page, teamName: string) => host.getByRole('button', { name: `✕ X para ${teamName}` })
+const strikeFor = (host: Page, teamName: string) => host.getByRole('button', { name: `X para ${teamName}` })
 /** Spec 005 (AC-86): en el cara a cara el botón no marca X, pasa el turno. */
 const missFor = (host: Page, teamName: string) =>
   host.getByRole('button', { name: new RegExp(`^Falló ${teamName} · (pasa el turno|termina el cara a cara)$`) })
@@ -211,15 +211,22 @@ test.describe('T725 experiencia de juego: TV + presentador + 2 jugadores', () =>
       const tvTimer = tv.page.getByRole('timer')
       const controls = host.page.getByRole('group', { name: 'Temporizador' })
 
-      // AC-79: ni el buzzer ni el control lo arrancan; se ve detenido y completo.
+      // Spec 011 AC-137: el buzzer arranca el temporizador; Restablecer lo deja detenido y completo.
+      // AC-79: terminar el cara a cara y dar el control no lo arrancan.
       // Spec 006 AC-94 · AC-97: Rojo (buzzer) falla, Verde también → termina el cara a cara con el control para Rojo.
       await buzzer(p1.page).click()
+      await expect(tvTimer).toHaveAccessibleName(/^Tiempo del turno: \d+ segundos$/)
+      await controls.getByRole('button', { name: /Restablecer/ }).click()
+      await expect(tvTimer).toHaveAccessibleName('Tiempo del turno: 10 segundos, detenido')
       await missFor(host.page, TEAM_A).click()
       await expect(host.page.getByRole('button', { name: `Falló ${TEAM_B} · termina el cara a cara` })).toBeVisible()
+      // Spec 011 AC-138: al pasar el turno a Verde el temporizador vuelve a empezar y corre
+      await expect(tvTimer).toHaveAccessibleName(/^Tiempo del turno: \d+ segundos$/)
       await missFor(host.page, TEAM_B).click()
       await expect(tv.page.getByText(`Responde ${TEAM_A}`)).toBeVisible()
       await expect(tv.page.getByLabel(`X de ${TEAM_A}: 0`)).toBeVisible()
       await expect(tv.page.getByLabel(`X de ${TEAM_B}: 0`)).toBeVisible()
+      await controls.getByRole('button', { name: /Restablecer/ }).click()
       await expect(tvTimer).toHaveAccessibleName('Tiempo del turno: 10 segundos, detenido')
       await tv.page.waitForTimeout(1500)
       await expect(tvTimer).toHaveAccessibleName('Tiempo del turno: 10 segundos, detenido')
@@ -272,6 +279,17 @@ test.describe('T725 experiencia de juego: TV + presentador + 2 jugadores', () =>
       await host.page.getByRole('button', { name: '↻ Cambiar pregunta' }).click()
       await expect(tv.page.locator('.board__question')).not.toHaveText(before)
       await expect(host.page.locator('.host__question')).toHaveText((await tv.page.locator('.board__question').textContent())!.trim())
+
+      // spec 011 AC-135 · AC-136: un buzzer antes de tiempo se deshace; misma pregunta y el buzzer vuelve a habilitarse
+      const question = (await tv.page.locator('.board__question').textContent())!.trim()
+      const reset = host.page.getByRole('button', { name: '⟲ Reiniciar cara a cara' })
+      await expect(reset).toBeDisabled()
+      await buzzer(p1.page).click()
+      await expect(host.page.getByText('Ganó el buzzer:')).toBeVisible()
+      await reset.click()
+      await expect(host.page.getByText('Esperando el buzzer…')).toBeVisible()
+      await expect(tv.page.locator('.board__question')).toHaveText(question)
+      await expect(buzzer(p1.page)).toBeEnabled()
 
       await host.page.getByRole('button', { name: 'Menú principal' }).click()
       const dialog = host.page.getByRole('dialog', { name: '¿Regresar al menú principal?' })

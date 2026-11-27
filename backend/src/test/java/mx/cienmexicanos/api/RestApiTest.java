@@ -408,6 +408,37 @@ class RestApiTest {
     }
 
     @Test
+    @DisplayName("spec 011 AC-136 reiniciar cara a cara: 200 con la misma pregunta en FACE_OFF; 409 en LOBBY y PLAYING; 401/403/404")
+    void resetFaceOff() throws Exception {
+        String reset = "/rounds/current/face-off/reset";
+        Created c = createRoom("{\"rounds\":3}");
+        join(c.code(), "Ana", "A");
+        join(c.code(), "Beto", "B");
+        presenterPost(c, reset).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+        JsonNode started = body(presenterPost(c, "/start").andExpect(status().isOk()));
+        String question = started.get("round").get("question").asString();
+
+        mvc.perform(post("/api/rooms/" + c.code() + reset))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mvc.perform(post("/api/rooms/" + c.code() + reset).header(PT, "nope"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/rooms/ZZZZ" + reset).header(PT, c.token()))
+                .andExpect(status().isNotFound());
+
+        JsonNode after = body(presenterPost(c, reset).andExpect(status().isOk()));
+        assertThat(after.get("status").asString()).isEqualTo("FACE_OFF");
+        assertThat(after.get("round").get("question").asString()).isEqualTo(question);
+        assertThat(after.get("round").get("number").asInt()).isEqualTo(1);
+        assertThat(after.get("round").get("faceOff").get("buzzWinner").isNull()).isTrue();
+
+        mvc.perform(post("/api/rooms/" + c.code() + "/rounds/current/control").header(PT, c.token())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"team\":\"A\"}")).andExpect(status().isOk());
+        presenterPost(c, reset).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+
+    @Test
     @DisplayName("spec 005 AC-91 DELETE /api/rooms/{code}: 401 sin token, 403 token ajeno, 204 y después 404")
     void closeRoom() throws Exception {
         Created c = createRoom("{}");

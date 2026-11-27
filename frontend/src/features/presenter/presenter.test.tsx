@@ -120,7 +120,7 @@ describe('HostPage: equipo en turno y sonido (T714)', () => {
     s.round = { ...s.round!, controllingTeam: 'B' }
     mockFetch([{ path: '/api/rooms/KDMZ/presenter-view', body: s }])
     renderRoute('/host/KDMZ')
-    expect(await screen.findByRole('button', { name: '✕ X para Las Gorditas' })).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'X para Las Gorditas' })).toBeEnabled()
   })
 
   it('AC-45 sin equipo en turno el botón de X está deshabilitado', async () => {
@@ -273,6 +273,38 @@ describe('HostPage: temporizador manual y menú principal (spec 005, T1011)', ()
     renderRoute('/host/KDMZ')
     expect(await screen.findByRole('button', { name: '↻ Cambiar pregunta' })).toBeDisabled()
     expect(screen.getByText('Solo se puede cambiar en el cara a cara, antes de revelar respuestas.')).toBeInTheDocument()
+  })
+
+  it('spec 011 AC-135 · AC-136 "Reiniciar cara a cara" tras el buzzer llama a resetFaceOff y vuelve a esperar el buzzer', async () => {
+    session.setPresenterToken('KDMZ', 'tok')
+    const hidden = (st: ReturnType<typeof buzzed>) => ({ ...st, presenterBoard: st.presenterBoard!.map((a) => ({ ...a, revealed: false })) })
+    const start = hidden(buzzed())
+    const after = { ...start, version: 8, round: { ...start.round!, activeTeam: null, faceOff: { ...start.round!.faceOff!, buzzWinner: null } } }
+    const { calls } = mockFetch([
+      { path: '/api/rooms/KDMZ/presenter-view', body: start },
+      { method: 'POST', path: '/api/rooms/KDMZ/rounds/current/face-off/reset', body: after },
+    ])
+    const user = userEvent.setup()
+    renderRoute('/host/KDMZ')
+    const reset = await screen.findByRole('button', { name: '⟲ Reiniciar cara a cara' })
+    expect(reset).toBeEnabled()
+    await user.click(reset)
+    expect(calls.at(-1)).toMatchObject({ method: 'POST', path: '/api/rooms/KDMZ/rounds/current/face-off/reset', headers: { 'X-Presenter-Token': 'tok' } })
+    expect(await screen.findByText('Esperando el buzzer…')).toBeInTheDocument()
+    expect(screen.getByText('Algo que se lleva a la playa')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '⟲ Reiniciar cara a cara' })).toBeDisabled()
+    expect(screen.getByText('«Reiniciar cara a cara» se activa cuando alguien gana el buzzer.')).toBeInTheDocument()
+  })
+
+  it('spec 011 AC-135 fuera del cara a cara no se puede reiniciar', async () => {
+    session.setPresenterToken('KDMZ', 'tok')
+    const s = buzzed()
+    s.status = 'PLAYING'
+    mockFetch([{ path: '/api/rooms/KDMZ/presenter-view', body: s }])
+    renderRoute('/host/KDMZ')
+    const reset = await screen.findByRole('button', { name: '⟲ Reiniciar cara a cara' })
+    expect(reset).toBeDisabled()
+    expect(reset).toHaveAttribute('aria-describedby', 'change-question-help')
   })
 
   it('AC-80 sin temporizador (turnSeconds 0) no hay botones de temporizador', async () => {

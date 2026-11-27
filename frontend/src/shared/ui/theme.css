@@ -741,6 +741,8 @@ a.game-btn { text-decoration: none; }
 }
 .round-card .host__question { margin: 0; font-size: clamp(1.45rem, 6vw, 1.9rem); font-weight: 900; line-height: 1.2; text-wrap: balance; }
 .round-card__change { justify-self: start; }
+/* Spec 011 (AC-135): "Cambiar pregunta" y "Reiniciar cara a cara" en fila; se parten en otra línea si no caben. */
+.round-card__tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .host__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .stat { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--cm-bg); border: 1px solid var(--cm-surface-2); }
 .stat dt { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cm-muted); }

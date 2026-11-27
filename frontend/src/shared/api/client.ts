@@ -149,6 +149,9 @@ export const api = {
   /** Spec 008 (AC-122): cambiar la pregunta de la ronda. */
   changeQuestion: (code: string, token: string) =>
     request<PresenterRoomState>('POST', `${room(code)}/rounds/current/question`, { headers: presenter(token) }),
+  /** Spec 011 (AC-136): reiniciar el cara a cara (misma pregunta y designados). */
+  resetFaceOff: (code: string, token: string) =>
+    request<PresenterRoomState>('POST', `${room(code)}/rounds/current/face-off/reset`, { headers: presenter(token) }),
   /** Spec 005 (AC-80, AC-81): iniciar, parar o restablecer el temporizador del turno. */
   controlTimer: (code: string, token: string, action: TimerAction) =>
     request<PresenterRoomState>('POST', `${room(code)}/rounds/current/timer`, {

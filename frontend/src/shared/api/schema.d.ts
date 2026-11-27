@@ -287,6 +287,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms/{code}/rounds/current/face-off/reset": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Presenter-Token": components["parameters"]["PresenterToken"];
+            };
+            path: {
+                code: components["parameters"]["RoomCode"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reiniciar el cara a cara de la ronda (spec 011, AC-136). Solo en FACE_OFF sin respuestas reveladas; conserva la pregunta y los designados */
+        post: operations["resetFaceOff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rooms/{code}/rounds/current/control": {
         parameters: {
             query?: never;
@@ -589,7 +610,7 @@ export interface components {
         /** @description Evento puntual publicado en /topic/rooms/{code}/events (asyncapi.yaml) */
         GameEvent: {
             /** @enum {string} */
-            type: "PLAYER_JOINED" | "PRESENTER_CLAIMED" | "PLAYER_LEFT" | "GAME_STARTED" | "BUZZ_WON" | "ANSWER_REVEALED" | "STRIKE" | "CONTROL_ASSIGNED" | "STEAL_STARTED" | "ROUND_ENDED" | "GAME_OVER" | "TURN_CHANGED" | "TIMER_EXPIRED" | "SOUND_TOGGLED" | "TEAM_RENAMED" | "TIMER_CHANGED" | "FACE_OFF_MISS" | "ROOM_CLOSED" | "QUESTION_CHANGED";
+            type: "PLAYER_JOINED" | "PRESENTER_CLAIMED" | "PLAYER_LEFT" | "GAME_STARTED" | "BUZZ_WON" | "ANSWER_REVEALED" | "STRIKE" | "CONTROL_ASSIGNED" | "STEAL_STARTED" | "ROUND_ENDED" | "GAME_OVER" | "TURN_CHANGED" | "TIMER_EXPIRED" | "SOUND_TOGGLED" | "TEAM_RENAMED" | "TIMER_CHANGED" | "FACE_OFF_MISS" | "ROOM_CLOSED" | "QUESTION_CHANGED" | "FACE_OFF_RESET";
             version: number;
             /** Format: uuid */
             playerId?: string;
@@ -1052,6 +1073,26 @@ export interface operations {
         };
     };
     changeQuestion: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Presenter-Token": components["parameters"]["PresenterToken"];
+            };
+            path: {
+                code: components["parameters"]["RoomCode"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["PresenterState"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    resetFaceOff: {
         parameters: {
             query?: never;
             header: {

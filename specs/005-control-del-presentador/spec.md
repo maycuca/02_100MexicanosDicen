@@ -18,7 +18,7 @@
 ## 2. Historias y criterios de aceptación
 
 ### US-20 Temporizador manual
-- **AC-79** El temporizador ya no arranca ni se reinicia de forma automática. Ni el buzzer, ni una respuesta, ni una X, ni asignar el control, ni el vencimiento lo inician. Al empezar cada ronda queda **detenido con la duración completa** (`turnSeconds`). Reemplaza el "reinicia su vencimiento" de AC-47 y AC-49.
+- **AC-79** El temporizador ya no arranca ni se reinicia de forma automática. Ni el buzzer, ni una respuesta, ni una X, ni asignar el control, ni el vencimiento lo inician. Al empezar cada ronda queda **detenido con la duración completa** (`turnSeconds`). Reemplaza el "reinicia su vencimiento" de AC-47 y AC-49. **Ajuste (spec 011, AC-137, 2026-11-27):** ganar el buzzer sí arranca el temporizador.
 - **AC-80** Si la sala tiene temporizador (`turnSeconds > 0`) y el estado es `FACE_OFF`, `PLAYING` o `STEAL`, el presentador ve tres botones junto a "En turno":
   - **Iniciar**: dice **Reanudar** si está parado a medias. Corre desde el tiempo que queda; si queda 0, desde la duración completa.
   - **Parar**: congela el tiempo que queda.
@@ -37,7 +37,7 @@
   - `timerRemainingMs` (entero ≥ 0): con el temporizador detenido, el tiempo que queda; mientras corre, lo que quedaba al iniciarlo. La cuenta regresiva usa `turnDeadline`.
 
   `turnDeadline` solo trae valor mientras corre. La TV, el presentador y los celulares muestran el tiempo detenido como número fijo y la cuenta regresiva mientras corre.
-- **AC-83** Al vencer, el temporizador se detiene en 0 (no se reinicia) y se publica `TIMER_EXPIRED`. Si "X automática" está activa, se aplica el fallo del equipo en turno con las reglas de AC-85 (cara a cara) o de AC-41…AC-43 (X).
+- **AC-83** Al vencer, el temporizador se detiene en 0 (no se reinicia) y se publica `TIMER_EXPIRED`. **Ajuste (spec 011, AC-138, 2026-11-27):** en el cara a cara, cada vez que el turno pasa al rival (vencimiento, fallo o respuesta que no es la #1), el temporizador se reinicia y arranca para él. Si "X automática" está activa, se aplica el fallo del equipo en turno con las reglas de AC-85 (cara a cara) o de AC-41…AC-43 (X).
 - **AC-84** Al terminar la ronda, al pasar a la siguiente, en `GAME_OVER` y en la revancha, el temporizador queda detenido y completo.
 
 ### US-21 Cara a cara sin X

@@ -58,21 +58,21 @@ class TurnTimerAcceptanceTest extends AcceptanceTestBase {
     // ------------------------------------------------------------------ AC-46
 
     @Test
-    @DisplayName("AC-46 AC-53 por defecto turnSeconds = 20, autoStrikeOnTimeout = true y soundEnabled = true")
+    @DisplayName("AC-46 AC-53 por defecto turnSeconds = 10 (spec 010 AC-134), autoStrikeOnTimeout = true y soundEnabled = true")
     void defaults() {
         Room room = createRoom("{}");
         Resp created = room.created();
-        assertThat(created.intAt("$.state.turnSeconds")).isEqualTo(20);
+        assertThat(created.intAt("$.state.turnSeconds")).isEqualTo(10);
         assertThat((Boolean) created.read("$.state.autoStrikeOnTimeout")).isTrue();
         assertThat((Boolean) created.read("$.state.soundEnabled")).isTrue();
 
         Resp pub = expectStatus(getRoom(room.code()), 200);
-        assertThat(pub.intAt("$.turnSeconds")).isEqualTo(20);
+        assertThat(pub.intAt("$.turnSeconds")).isEqualTo(10);
         assertThat((Boolean) pub.read("$.autoStrikeOnTimeout")).isTrue();
         assertThat((Boolean) pub.read("$.soundEnabled")).isTrue();
 
         Resp noBody = expectStatus(post("/api/rooms", null), 201);
-        assertThat(noBody.intAt("$.state.turnSeconds")).isEqualTo(20);
+        assertThat(noBody.intAt("$.state.turnSeconds")).isEqualTo(10);
         assertThat((Boolean) noBody.read("$.state.autoStrikeOnTimeout")).isTrue();
     }
 
@@ -112,7 +112,7 @@ class TurnTimerAcceptanceTest extends AcceptanceTestBase {
     // ------------------------------------------------------------------ AC-47 + spec 005 AC-79…AC-82
 
     @Test
-    @DisplayName("spec 005 AC-79 AC-82 el temporizador nunca arranca solo: buzz, revelar, control y X lo dejan detenido y completo")
+    @DisplayName("spec 011 AC-137 el buzz arranca el temporizador; spec 005 AC-79 AC-82 revelar, control y X lo dejan detenido y completo")
     void deadlineFollowsActiveTeam() {
         Game g = lobbyWithTwoPlayers(3, 1000, T, true);
         assertThat(turnDeadline(presenterView(g))).as("LOBBY").isNull();
@@ -123,8 +123,12 @@ class TurnTimerAcceptanceTest extends AcceptanceTestBase {
         Slot top = slotAt(g, 1);
         Slot second = slotAt(g, 2);
 
+        Instant beforeBuzz = Instant.now();
         buzzBy(g, "A");
-        assertThat(turnDeadline(presenterView(g))).as("tras el buzz").isNull();
+        assertThat(turnDeadline(presenterView(g))).as("spec 011 AC-137: tras el buzz corre")
+                .isBetween(beforeBuzz.plusSeconds(T).minus(SLACK), Instant.now().plusSeconds(T).plus(SLACK));
+        expectStatus(timer(g, "RESET"), 200);
+        assertThat(turnDeadline(presenterView(g))).as("tras Restablecer").isNull();
         assertThat(turnDeadline(expectStatus(reveal(g, top.answerId()), 200))).as("tras revelar la #1 (control, spec 006)").isNull();
         assertThat(turnDeadline(expectStatus(reveal(g, second.answerId()), 200))).isNull();
         Resp x = expectStatus(strike(g), 200);
@@ -139,6 +143,7 @@ class TurnTimerAcceptanceTest extends AcceptanceTestBase {
         try (Watch w = watch(g)) {
             expectStatus(start(g), 200);
             winFaceOff(g, "A");
+            expectStatus(timer(g, "RESET"), 200); // spec 011 AC-137: el buzz ya lo había arrancado
             int mark = w.mark();
 
             Resp started = expectFreshDeadline(() -> expectStatus(timer(g, "START"), 200), T, "al iniciar");
@@ -198,7 +203,7 @@ class TurnTimerAcceptanceTest extends AcceptanceTestBase {
     // ------------------------------------------------------------------ AC-48 + spec 005 AC-83
 
     @Test
-    @DisplayName("spec 005 AC-83 AC-85 vence en FACE_OFF: TIMER_EXPIRED + FACE_OFF_MISS, pasa el turno y el temporizador queda en 0")
+    @DisplayName("spec 005 AC-85 vence en FACE_OFF: TIMER_EXPIRED + FACE_OFF_MISS, pasa el turno y (spec 011 AC-138) el temporizador se reinicia para el rival")
     void expiryInFaceOffStrikesAndPassesTurn() {
         Game g = lobbyWithTwoPlayers(3, 1000, T, true);
         try (Watch w = watch(g)) {
@@ -218,8 +223,11 @@ class TurnTimerAcceptanceTest extends AcceptanceTestBase {
             assertThat(after.roomStatus()).isEqualTo("FACE_OFF");
             assertThat(after.intAt("$.round.strikes")).isZero();
             assertThat(strikesOf(after, "A")).isZero();
-            assertThat(turnDeadline(after)).as("AC-83 no se reinicia").isNull();
-            assertThat(after.intAt("$.round.timerRemainingMs")).isZero();
+            assertThat(turnDeadline(after)).as("spec 011 AC-138 tiempo completo para el rival")
+                    .isBetween(deadline.plusSeconds(T).minus(SLACK), Instant.now().plusSeconds(T).plus(SLACK));
+            assertThat((Boolean) after.read("$.round.timerRunning")).isTrue();
+            String restarted = w.awaitEvent(mark, "TIMER_CHANGED", TIMEOUT);
+            assertThat((String) JsonPath.read(restarted, "$.team")).isEqualTo("B");
             assertThat(w.eventsOf("STRIKE", mark)).isEmpty();
             assertThat(w.eventsOf("TIMER_EXPIRED", mark)).as("un vencimiento → un TIMER_EXPIRED").hasSize(1);
         }

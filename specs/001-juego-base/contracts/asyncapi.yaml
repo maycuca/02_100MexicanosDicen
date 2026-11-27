@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Cien Mexicanos — Tiempo real
-  version: 0.9.0
+  version: 0.10.0
   description: |
     Mensajería STOMP sobre WebSocket (spec 001-juego-base).
     - Endpoint: `ws://<host>:8080/ws` (WebSocket nativo, sin SockJS).
@@ -15,6 +15,10 @@ info:
       `ROOM_CLOSED` (la sala se cerró; los clientes vuelven al inicio).
     - Spec 006: el cara a cara se resuelve solo; al terminar se publica `CONTROL_ASSIGNED` + `TURN_CHANGED`.
     - Spec 008: `QUESTION_CHANGED` cuando el presentador cambia la pregunta de la ronda.
+    - Spec 011: `FACE_OFF_RESET` cuando el presentador reinicia el cara a cara (misma pregunta y designados).
+      Ganar el buzzer arranca el temporizador: `BUZZ_WON`, `TURN_CHANGED` y luego `TIMER_CHANGED` (AC-137).
+      Cuando en el cara a cara el turno pasa al rival (vencimiento, fallo o respuesta que no es la #1), se reinicia y
+      arranca: `TURN_CHANGED` y luego `TIMER_CHANGED` (AC-138).
 
 servers:
   local:

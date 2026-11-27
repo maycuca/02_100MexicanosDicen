@@ -87,7 +87,7 @@ class TurnRulesTest {
         }
 
         @Test
-        @DisplayName("AC-35 AC-36 FACE_OFF: el buzz deja en turno al equipo del ganador y publica TURN_CHANGED")
+        @DisplayName("AC-35 AC-36 FACE_OFF: el buzz deja en turno al equipo del ganador y publica TURN_CHANGED; spec 011 AC-137 arranca el temporizador")
         void buzzSetsTurn() {
             Room room = faceOff(20, true);
             long version = room.version();
@@ -95,7 +95,9 @@ class TurnRulesTest {
             assertThat(activeTeam(room)).isEqualTo(TeamId.B);
             assertThat(room.version()).isGreaterThan(version);
             assertThat(room.drainEvents()).extracting(DomainEvent::type, DomainEvent::team).containsExactly(
-                    tuple(GameEventType.BUZZ_WON, TeamId.B), tuple(GameEventType.TURN_CHANGED, TeamId.B));
+                    tuple(GameEventType.BUZZ_WON, TeamId.B), tuple(GameEventType.TURN_CHANGED, TeamId.B),
+                    tuple(GameEventType.TIMER_CHANGED, TeamId.B));
+            assertThat(round(room).turnDeadline()).contains(T0.plusSeconds(20));
         }
 
         @Test
@@ -117,6 +119,7 @@ class TurnRulesTest {
 
             assertThat(room.drainEvents()).extracting(DomainEvent::type, DomainEvent::team).containsExactly(
                     tuple(GameEventType.ANSWER_REVEALED, TeamId.A), tuple(GameEventType.TURN_CHANGED, TeamId.B),
+                    tuple(GameEventType.TIMER_CHANGED, TeamId.B), // spec 011 AC-138
                     tuple(GameEventType.ANSWER_REVEALED, TeamId.B), tuple(GameEventType.CONTROL_ASSIGNED, TeamId.A),
                     tuple(GameEventType.TURN_CHANGED, TeamId.A));
         }
@@ -173,7 +176,8 @@ class TurnRulesTest {
             room.assignControl(TeamId.A, T1);
             assertThat(room.drainEvents()).extracting(DomainEvent::type)
                     .containsExactly(GameEventType.CONTROL_ASSIGNED);
-            assertThat(round(room).turnDeadline()).as("spec 005 AC-79: el control no arranca el temporizador").isEmpty();
+            assertThat(round(room).turnDeadline()).as("spec 005 AC-79: el control no reinicia el temporizador del buzzer")
+                    .contains(T0.plusSeconds(20));
         }
 
         @Test
@@ -244,7 +248,8 @@ class TurnRulesTest {
             assertThat(activeTeam(room)).isEqualTo(TeamId.A);
             assertThat(room.drainEvents()).extracting(DomainEvent::type, DomainEvent::team, DomainEvent::strikes)
                     .containsExactly(tuple(GameEventType.FACE_OFF_MISS, TeamId.B, null),
-                            tuple(GameEventType.TURN_CHANGED, TeamId.A, null));
+                            tuple(GameEventType.TURN_CHANGED, TeamId.A, null),
+                            tuple(GameEventType.TIMER_CHANGED, TeamId.A, null)); // spec 011 AC-138
         }
 
         @Test
@@ -263,6 +268,7 @@ class TurnRulesTest {
             assertThat(ofType(events, GameEventType.STRIKE)).isEmpty();
             assertThat(events).extracting(DomainEvent::type, DomainEvent::team).containsExactly(
                     tuple(GameEventType.FACE_OFF_MISS, TeamId.A), tuple(GameEventType.TURN_CHANGED, TeamId.B),
+                    tuple(GameEventType.TIMER_CHANGED, TeamId.B), // spec 011 AC-138
                     tuple(GameEventType.FACE_OFF_MISS, TeamId.B), tuple(GameEventType.CONTROL_ASSIGNED, TeamId.A),
                     tuple(GameEventType.TURN_CHANGED, TeamId.A));
             assertThat(round(room).strikesOf(TeamId.A)).isZero();
@@ -479,13 +485,18 @@ class TurnRulesTest {
     class ManualTimer {
 
         @Test
-        @DisplayName("spec 005 AC-79 la ronda empieza detenida y completa; buzz, revelar, X y control no lo arrancan")
+        @DisplayName("spec 005 AC-79 la ronda empieza detenida y completa; control, X y respuestas en PLAYING no lo arrancan (spec 011: el buzz y pasar el turno del cara a cara sí)")
         void neverStartsByItself() {
             Room room = faceOff(30, true);
             assertThat(round(room).timerRunning()).isFalse();
             assertThat(round(room).timerRemainingMs()).isEqualTo(30_000);
             room.buzz(designated(room, TeamId.A), T0);
+            assertThat(round(room).timerRunning()).as("spec 011 AC-137: el buzz lo arranca").isTrue();
+            room.controlTimer(TimerAction.RESET, T0);
             room.reveal(currentAnswer(room, 4), T1);
+            assertThat(round(room).timerRunning()).as("spec 011 AC-138: pasar el turno lo arranca").isTrue();
+            room.controlTimer(TimerAction.RESET, T1);
+            room.drainEvents();
             room.assignControl(TeamId.B, T2);
             room.strike(T2);
             room.reveal(currentAnswer(room, 1), T2);
@@ -550,12 +561,25 @@ class TurnRulesTest {
         }
 
         @Test
-        @DisplayName("spec 005 C-25 cambiar de turno no toca el temporizador que corre")
-        void turnChangeKeepsTimer() {
+        @DisplayName("spec 011 AC-138 en el cara a cara, al pasar el turno el temporizador vuelve a empezar completo y corre (antes C-25)")
+        void turnChangeRestartsTimerInFaceOff() {
             Room room = faceOff(20, true);
             room.buzz(designated(room, TeamId.A), T0);
-            Instant deadline = startTimer(room, T0);
+            room.controlTimer(TimerAction.PAUSE, T1); // aunque estuviera detenido
             room.strike(T1); // A falla → B
+            assertThat(activeTeam(room)).isEqualTo(TeamId.B);
+            assertThat(room.turnDeadline()).contains(T1.plusSeconds(20));
+        }
+
+        @Test
+        @DisplayName("spec 005 C-25 fuera del cara a cara, pasar el turno al robo no toca el temporizador que corre")
+        void turnChangeKeepsTimerOutsideFaceOff() {
+            Room room = playing(TeamId.A, 20, true);
+            Instant deadline = startTimer(room, T0);
+            for (int i = 0; i < 3; i++) {
+                room.strike(T1);
+            }
+            assertThat(room.status()).isEqualTo(RoomStatus.STEAL);
             assertThat(activeTeam(room)).isEqualTo(TeamId.B);
             assertThat(room.turnDeadline()).contains(deadline);
         }
@@ -659,7 +683,7 @@ class TurnRulesTest {
         }
 
         @Test
-        @DisplayName("spec 005 AC-83 AC-85 vencimiento en FACE_OFF con auto-X: FACE_OFF_MISS y el turno pasa al rival")
+        @DisplayName("spec 005 AC-85 vencimiento en FACE_OFF: FACE_OFF_MISS, el turno pasa al rival y (spec 011 AC-138) el temporizador se reinicia y arranca")
         void autoStrikeFaceOff() {
             Room room = faceOff(20, true);
             room.buzz(designated(room, TeamId.A), T0);
@@ -668,10 +692,28 @@ class TurnRulesTest {
             assertThat(room.expireTurn(deadline, deadline)).isTrue();
             assertThat(round(room).strikes()).isZero();
             assertThat(activeTeam(room)).isEqualTo(TeamId.B);
-            assertThat(room.turnDeadline()).isEmpty();
+            assertThat(room.turnDeadline()).as("AC-138 tiempo completo para el rival").contains(deadline.plusSeconds(20));
             assertThat(room.drainEvents()).extracting(DomainEvent::type, DomainEvent::team).containsExactly(
                     tuple(GameEventType.TIMER_EXPIRED, TeamId.A), tuple(GameEventType.FACE_OFF_MISS, TeamId.A),
-                    tuple(GameEventType.TURN_CHANGED, TeamId.B));
+                    tuple(GameEventType.TURN_CHANGED, TeamId.B), tuple(GameEventType.TIMER_CHANGED, TeamId.B));
+        }
+
+        @Test
+        @DisplayName("spec 011 AC-138 si al rival también se le acaba el tiempo, el cara a cara termina y el temporizador se queda en 0")
+        void secondFaceOffExpiryEnds() {
+            Room room = faceOff(20, true);
+            room.buzz(designated(room, TeamId.A), T0);
+            Instant first = room.turnDeadline().orElseThrow();
+            room.expireTurn(first, first);
+            Instant second = room.turnDeadline().orElseThrow();
+            room.drainEvents();
+
+            assertThat(room.expireTurn(second, second)).isTrue();
+            assertThat(room.status()).as("AC-97 control para el primero").isEqualTo(RoomStatus.PLAYING);
+            assertThat(activeTeam(room)).isEqualTo(TeamId.A);
+            assertThat(room.turnDeadline()).isEmpty();
+            assertThat(round(room).timerRemainingMs()).isZero();
+            assertThat(ofType(room.drainEvents(), GameEventType.TIMER_CHANGED)).isEmpty();
         }
 
         @Test

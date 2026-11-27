@@ -279,7 +279,10 @@ public final class Room {
         changed();
     }
 
-    /** AC-13, AC-14, AC-27: solo el jugador designado en FACE_OFF; gana el primero. AC-35: su equipo queda en turno. */
+    /**
+     * AC-13, AC-14, AC-27: solo el jugador designado en FACE_OFF; gana el primero. AC-35: su equipo queda en turno.
+     * Spec 011 (AC-137): con temporizador, el buzzer lo arranca (ajusta AC-79).
+     */
     public boolean buzz(UUID playerId, Instant now) {
         requireStatus("buzz", RoomStatus.FACE_OFF);
         if (!currentRound.faceOff().isDesignated(playerId)) {
@@ -291,6 +294,9 @@ public final class Room {
         }
         emit(new DomainEvent(GameEventType.BUZZ_WON, playerId, p.team(), null, null, null));
         advanceTurn(p.team(), now);
+        if (turnSeconds != GameRules.NO_TIMER && currentRound.startTimer(now)) {
+            emit(DomainEvent.forTeam(GameEventType.TIMER_CHANGED, p.team()));
+        }
         changed();
         return true;
     }
@@ -346,6 +352,7 @@ public final class Room {
      * AC-48, AC-49: vence el turno agendado. Solo actúa si {@code expectedDeadline} sigue siendo el vencimiento
      * vigente (una acción posterior lo reemplaza o lo borra), así un mismo vencimiento nunca aplica dos X.
      * Spec 005 (AC-83): el temporizador se detiene en 0 y no se reinicia; sin equipo en turno solo avisa (C-26).
+     * Spec 011 (AC-138): en el cara a cara, si el turno pasa al rival, se reinicia y arranca para él (ver resolveFaceOff).
      *
      * @return true si el vencimiento se aplicó
      */
@@ -402,11 +409,7 @@ public final class Room {
      * cara vuelve a empezar con los mismos designados y el temporizador completo; número y multiplicador se conservan.
      */
     public void changeQuestion(QuestionSnapshot replacement) {
-        requireStatus("changeQuestion", RoomStatus.FACE_OFF);
-        if (currentRound.slots().stream().anyMatch(Slot::revealed)) {
-            throw new GameException(ErrorCode.INVALID_STATE,
-                    "Ya se reveló una respuesta: no se puede cambiar la pregunta");
-        }
+        requireFreshFaceOff("changeQuestion", "Ya se reveló una respuesta: no se puede cambiar la pregunta");
         if (replacement == null) {
             throw new GameException(ErrorCode.NO_MORE_QUESTIONS, "No quedan preguntas disponibles para cambiar");
         }
@@ -415,11 +418,35 @@ public final class Room {
         List<QuestionSnapshot> next = new java.util.ArrayList<>(questions);
         next.set(index, replacement);
         questions = List.copyOf(next);
-        FaceOff old = currentRound.faceOff();
-        currentRound = new Round(currentRound.number(), currentRound.multiplier(), replacement,
-                new FaceOff(old.playerA(), old.playerB()), turnSeconds * 1000L);
+        restartFaceOff(replacement);
         emit(DomainEvent.of(GameEventType.QUESTION_CHANGED));
         changed();
+    }
+
+    /**
+     * Spec 011 (AC-136): reinicia el cara a cara en FACE_OFF mientras no se haya revelado nada (p. ej. un buzzer
+     * presionado antes de tiempo). Misma pregunta y designados; sin buzzer, sin equipo en turno y temporizador completo.
+     */
+    public void resetFaceOff() {
+        requireFreshFaceOff("resetFaceOff", "Ya se reveló una respuesta: no se puede reiniciar el cara a cara");
+        restartFaceOff(currentRound.question());
+        emit(DomainEvent.of(GameEventType.FACE_OFF_RESET));
+        changed();
+    }
+
+    /** Specs 008 y 011: solo en FACE_OFF y antes de revelar alguna respuesta. */
+    private void requireFreshFaceOff(String action, String revealedMessage) {
+        requireStatus(action, RoomStatus.FACE_OFF);
+        if (currentRound.slots().stream().anyMatch(Slot::revealed)) {
+            throw new GameException(ErrorCode.INVALID_STATE, revealedMessage);
+        }
+    }
+
+    /** Specs 008 y 011: la ronda vuelve a empezar su cara a cara con los mismos designados y el temporizador completo. */
+    private void restartFaceOff(QuestionSnapshot question) {
+        FaceOff old = currentRound.faceOff();
+        currentRound = new Round(currentRound.number(), currentRound.multiplier(), question,
+                new FaceOff(old.playerA(), old.playerB()), turnSeconds * 1000L);
     }
 
     /** Spec 005, AC-91: el presentador cierra la sala; los clientes reciben ROOM_CLOSED. */
@@ -466,12 +493,21 @@ public final class Room {
         changed();
     }
 
-    /** Spec 006: aplica el resultado del cara a cara: pasa el turno o termina con el control para un equipo. */
+    /**
+     * Spec 006: aplica el resultado del cara a cara: pasa el turno o termina con el control para un equipo.
+     * Spec 011 (AC-138): al pasar el turno al rival (vencimiento, fallo o respuesta que no es la #1), el temporizador
+     * se reinicia y arranca con la duración completa.
+     */
     private void resolveFaceOff(FaceOff.Resolution resolution, Instant now) {
         if (resolution.ends()) {
             enterPlaying(resolution.team(), now);
-        } else {
-            advanceTurn(resolution.team(), now);
+            return;
+        }
+        advanceTurn(resolution.team(), now);
+        if (turnSeconds != GameRules.NO_TIMER) {
+            currentRound.resetTimer();
+            currentRound.startTimer(now);
+            emit(DomainEvent.forTeam(GameEventType.TIMER_CHANGED, resolution.team()));
         }
     }
 

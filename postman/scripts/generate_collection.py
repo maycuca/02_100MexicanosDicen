@@ -828,6 +828,49 @@ pm.test('la vista pública tiene la pregunta nueva', () => pm.expect(pm.response
     ("13 spec 008", "changeQuestion en PLAYING → 409 INVALID_STATE (AC-122)", "POST", "/api/rooms/{{r8Code}}/rounds/current/question", None, {"X-Presenter-Token": "{{r8Token}}"}, """
 expectProblem(409, 'INVALID_STATE');
 """),
+
+    # ---------------------------------------------------------------- 14 reiniciar cara a cara (spec 011)
+    # El buzz es por STOMP: aquí se prueba el contrato REST (el reinicio con buzzer lo cubre ResetFaceOffAcceptanceTest).
+    ("14 spec 011", "createRoom (spec 011)", "POST", "/api/rooms", {"rounds": 3}, {}, """
+pm.test('HTTP 201', () => pm.response.to.have.status(201));
+pm.collectionVariables.set('r11Code', pm.response.json().code);
+pm.collectionVariables.set('r11Token', pm.response.json().presenterToken);
+"""),
+    ("14 spec 011", "resetFaceOff en LOBBY → 409 INVALID_STATE (AC-136)", "POST", "/api/rooms/{{r11Code}}/rounds/current/face-off/reset", None, {"X-Presenter-Token": "{{r11Token}}"}, """
+expectProblem(409, 'INVALID_STATE');
+"""),
+    ("14 spec 011", "joinRoom A (spec 011)", "POST", "/api/rooms/{{r11Code}}/players", {"name": "Toño", "team": "A"}, {}, """
+pm.test('HTTP 201', () => pm.response.to.have.status(201));
+"""),
+    ("14 spec 011", "joinRoom B (spec 011)", "POST", "/api/rooms/{{r11Code}}/players", {"name": "Rosa", "team": "B"}, {}, """
+pm.test('HTTP 201', () => pm.response.to.have.status(201));
+"""),
+    ("14 spec 011", "startGame (spec 011)", "POST", "/api/rooms/{{r11Code}}/start", None, {"X-Presenter-Token": "{{r11Token}}"}, ok(200, "startGame", """
+pm.collectionVariables.set('r11Question', s.round.question);
+""")),
+    ("14 spec 011", "resetFaceOff sin token → 401 (AC-136)", "POST", "/api/rooms/{{r11Code}}/rounds/current/face-off/reset", None, {}, """
+expectProblem(401, 'UNAUTHORIZED');
+"""),
+    ("14 spec 011", "resetFaceOff con token de otra sala → 403 (AC-136)", "POST", "/api/rooms/{{r11Code}}/rounds/current/face-off/reset", None, P, """
+expectProblem(403, 'FORBIDDEN');
+"""),
+    ("14 spec 011", "resetFaceOff → misma pregunta, sin buzzer (AC-136)", "POST", "/api/rooms/{{r11Code}}/rounds/current/face-off/reset", None, {"X-Presenter-Token": "{{r11Token}}"},
+     ok(200, "resetFaceOff", """
+pm.test('AC-136 misma pregunta y ronda, sin buzzer, sin equipo en turno y temporizador completo', () => {
+  pm.expect(s.status).to.equal('FACE_OFF');
+  pm.expect(s.round.number).to.equal(1);
+  pm.expect(s.round.question).to.equal(pm.collectionVariables.get('r11Question'));
+  pm.expect(s.round.faceOff.buzzWinner == null).to.be.true;
+  pm.expect(s.round.activeTeam == null).to.be.true;
+  pm.expect(s.round.timerRunning).to.be.false;
+  pm.expect(s.round.timerRemainingMs).to.equal(s.turnSeconds * 1000);
+  pm.expect(s.presenterBoard.every(b => !b.revealed)).to.be.true;
+});
+""")),
+    ("14 spec 011", "assignControl A (spec 011)", "POST", "/api/rooms/{{r11Code}}/rounds/current/control", {"team": "A"}, {"X-Presenter-Token": "{{r11Token}}"}, ok(200, "assignControl")),
+    ("14 spec 011", "resetFaceOff en PLAYING → 409 INVALID_STATE (AC-136)", "POST", "/api/rooms/{{r11Code}}/rounds/current/face-off/reset", None, {"X-Presenter-Token": "{{r11Token}}"}, """
+expectProblem(409, 'INVALID_STATE');
+"""),
 ]
 
 
@@ -859,7 +902,7 @@ def build() -> dict:
         "info": {
             "name": "Cien Mexicanos API",
             "description": (
-                "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.9.0, specs 001, 002, 003, 005, 006, 008 y 010). "
+                "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.10.0, specs 001, 002, 003, 005, 006, 008, 010 y 011). "
                 "Ejecutar completo y en orden contra un backend recién levantado. Regenerar al cambiar el contrato: "
                 "python3 postman/scripts/generate_collection.py"
             ),
@@ -872,7 +915,7 @@ def build() -> dict:
                 "otherPresenterToken", "playerToken", "playerId", "answerId1", "answerId2", "answerId3",
                 "answerCount", "hiddenTexts", "p1", "p2", "pot", "scoreB",
                 "otherRoomCode", "player2Token", "player2Id", "memberToken", "otherPlayerToken", "renameVersion",
-                "r5Code", "r5Token", "r8Code", "r8Token", "r8Question",
+                "r5Code", "r5Token", "r8Code", "r8Token", "r8Question", "r11Code", "r11Token", "r11Question",
             ]
         ],
         "item": [{"name": k, "item": v} for k, v in folders.items()],
