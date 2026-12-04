@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Cien Mexicanos API",
-    "description": "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.11.0, specs 001, 002, 003, 005, 006, 008, 010, 011 y 012). Ejecutar completo y en orden contra un backend recién levantado. Regenerar al cambiar el contrato: python3 postman/scripts/generate_collection.py",
+    "description": "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.12.0, specs 001, 002, 003, 005, 006, 008, 010, 011, 012 y 013). Ejecutar completo y en orden contra un backend recién levantado. Regenerar al cambiar el contrato: python3 postman/scripts/generate_collection.py",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

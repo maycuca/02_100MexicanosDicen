@@ -32,7 +32,7 @@ function setupScreen({ networkFails = false } = {}) {
   ])
 }
 
-const origin = () => window.location.origin
+const origin = () => `${window.location.origin}/cienMexicanos` // spec 013, AC-155
 
 describe('modo prueba local (spec 004, T902)', () => {
   it('AC-73 está apagado por defecto y la bandera se recuerda en este navegador', () => {
@@ -149,7 +149,7 @@ describe('modo apagado (AC-78)', () => {
     setupScreen()
     renderRoute('/screen/KDMZ')
     const players = screen.getByRole('region', { name: 'QR Jugadores' })
-    expect(await within(players).findByText('http://192.168.1.42:5173/join/KDMZ')).toBeInTheDocument()
+    expect(await within(players).findByText('http://192.168.1.42:5173/cienMexicanos/join/KDMZ')).toBeInTheDocument()
     expect(screen.getAllByTitle(/^QR /).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
     expect(screen.queryByRole('note')).toBeNull()

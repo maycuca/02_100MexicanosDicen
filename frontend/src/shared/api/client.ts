@@ -1,5 +1,6 @@
 import type { components } from './schema'
 import { observeServerDate } from './serverClock'
+import { BASE_PATH } from '../config/basePath'
 
 // Tipos del contrato (openapi.yaml v0.5.0). Nunca se escriben a mano: vienen de schema.d.ts.
 export type Schemas = components['schemas']
@@ -96,7 +97,7 @@ async function request<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: strin
   const headers: Headers = { Accept: 'application/json, application/problem+json', ...opts.headers }
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
   const sentAt = Date.now()
-  const res = await fetch(path, {
+  const res = await fetch(`${BASE_PATH}${path}`, { // spec 013, AC-154
     method,
     headers,
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),

@@ -1,14 +1,14 @@
 openapi: 3.1.0
 info:
   title: Cien Mexicanos API
-  version: 0.11.0
+  version: 0.12.0
   description: |
     API REST del juego "Cien Mexicanos" (spec 001-juego-base).
     Las acciones del presentador requieren el header `X-Presenter-Token`.
     Los cambios de estado se difunden por STOMP (ver `asyncapi.yaml`); las respuestas REST
     devuelven el snapshot resultante para que el cliente que actúa no dependa del broadcast.
 servers:
-  - url: http://localhost:8080
+  - url: http://localhost:8080/cienMexicanos
     description: Desarrollo local
 tags:
   - name: network

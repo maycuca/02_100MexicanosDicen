@@ -12,7 +12,7 @@ Este proyecto sigue **Spec-Driven Development**. Antes de tocar código, lee en 
 4. `specs/<NNN-feature>/contracts/openapi.yaml` (REST) y `asyncapi.yaml` (STOMP).
 5. `specs/<NNN-feature>/tasks.md` — qué falta y quién lo hace.
 
-Specs: **`001-juego-base`** (implementada), **`002-experiencia-de-juego`** (implementada), **`003-pantalla-de-titulo`** (implementada), **`004-prueba-local`** (implementada), **`005-control-del-presentador`** (implementada), **`006-reglas-cara-a-cara`** (implementada), **`007-celebracion-y-cierre`** (implementada), **`008-pregunta-del-presentador`** (implementada), **`009-despliegue-aws`** (implementada; Docker + AWS, ver `docs/despliegue-aws.md`), **`010-pantalla-y-ajustes`** (implementada; pantalla encendida, sonido activado y turno de 10 s), **`011-reiniciar-cara-a-cara`** (implementada; botón del presentador para reiniciar el cara a cara), **`012-estilo-videojuego`** (implementada; estilo cartoon con Baloo 2 y cinco temas elegibles en AJUSTES, por defecto «Noche de cempasúchil»). El contrato único del sistema vive en `specs/001-juego-base/contracts/` (v0.11.0).
+Specs: **`001-juego-base`** (implementada), **`002-experiencia-de-juego`** (implementada), **`003-pantalla-de-titulo`** (implementada), **`004-prueba-local`** (implementada), **`005-control-del-presentador`** (implementada), **`006-reglas-cara-a-cara`** (implementada), **`007-celebracion-y-cierre`** (implementada), **`008-pregunta-del-presentador`** (implementada), **`009-despliegue-aws`** (implementada; Docker + AWS, ver `docs/despliegue-aws.md`), **`010-pantalla-y-ajustes`** (implementada; pantalla encendida, sonido activado y turno de 10 s), **`011-reiniciar-cara-a-cara`** (implementada; botón del presentador para reiniciar el cara a cara), **`012-estilo-videojuego`** (implementada; estilo cartoon con Baloo 2 y cinco temas elegibles en AJUSTES, por defecto «Noche de cempasúchil»), **`013-contexto-cienmexicanos`** (implementada; toda la app bajo `/cienMexicanos`: frontend, `/api`, `/ws` y `/actuator`). El contrato único del sistema vive en `specs/001-juego-base/contracts/` (v0.12.0).
 
 ### Reglas de trabajo
 - **Sin tarea no hay código.** Cada cambio cita su tarea (`T204`) y los criterios que cubre (`AC-14`).
@@ -52,24 +52,24 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25)
 ```
 | Tarea | Comando |
 |---|---|
-| Backend: correr | `cd backend && ./mvnw spring-boot:run` (:8080, escucha en 0.0.0.0) |
+| Backend: correr | `cd backend && ./mvnw spring-boot:run` (:8080/cienMexicanos, escucha en 0.0.0.0) |
 | Backend: pruebas | `cd backend && ./mvnw verify` |
-| Frontend: correr | `cd frontend && npm run dev` (:5173, expuesto en la LAN, proxy a :8080) |
+| Frontend: correr | `cd frontend && npm run dev` (:5173/cienMexicanos/, expuesto en la LAN, proxy a :8080) |
 | Frontend: build / tipos | `npm run build` · `npm run typecheck` |
 | Frontend: unit | `npm test` · `npm run coverage` |
 | Frontend: lint | `npm run lint` (oxlint) |
 | E2E | `cd frontend && npm run e2e` (necesita el backend arriba) |
 | Tipos desde OpenAPI | `cd frontend && npm run gen:api` |
-| Imagen Docker (spec 009) | `docker compose up -d --build` (requiere `.env` con `PUBLIC_IP`; puerto 80) |
+| Imagen Docker (spec 009) | `docker compose up -d --build` (requiere `.env` con `PUBLIC_IP`; puerto 80, en `http://<IP>/cienMexicanos/`) |
 | Colección Postman | `python3 postman/scripts/generate_collection.py` y luego `postman collection run postman/collections/cien-mexicanos.postman_collection.json -e postman/environments/local.postman_environment.json` |
 
 Nunca hagas `postman workspace push` sin el consentimiento del usuario.
 
 ## Probar en la LAN
-Ver `specs/001-juego-base/quickstart.md`. En resumen: backend y frontend arriba → abrir `http://localhost:5173/` y crear sala → la pantalla de inicio muestra los QR de presentador y jugadores → escanearlos con celulares en la misma Wi-Fi.
+Ver `specs/001-juego-base/quickstart.md`. En resumen: backend y frontend arriba → abrir `http://localhost:5173/cienMexicanos/` y crear sala → la pantalla de inicio muestra los QR de presentador y jugadores → escanearlos con celulares en la misma Wi-Fi.
 
 ## Probar sin celulares (spec 004)
-AJUSTES → **Prueba local: Sí** → EMPEZAR. En vez de QR, la pantalla muestra las URL (`http://localhost:5173/...`) con "Copiar" y "Abrir en pestaña nueva". Cada pestaña es una sesión distinta (`sessionStorage`), así que en un solo navegador puedes tener la TV, el presentador y varios jugadores. El código está aislado en `frontend/src/features/localtest/`.
+AJUSTES → **Prueba local: Sí** → EMPEZAR. En vez de QR, la pantalla muestra las URL (`http://localhost:5173/cienMexicanos/...`) con "Copiar" y "Abrir en pestaña nueva". Cada pestaña es una sesión distinta (`sessionStorage`), así que en un solo navegador puedes tener la TV, el presentador y varios jugadores. El código está aislado en `frontend/src/features/localtest/`.
 
 ## Convenciones
 - Código, identificadores y commits en **inglés** (Conventional Commits: `feat(backend): … [T204]`).

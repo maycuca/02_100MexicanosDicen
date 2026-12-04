@@ -22,6 +22,9 @@ spring:
 server:
   address: 0.0.0.0   # accesible desde la LAN
   port: 8080
+  servlet:
+    # Spec 013 (AC-152): todo (frontend, /api, /ws, /actuator) vive bajo /cienMexicanos
+    context-path: /cienMexicanos
 
 management:
   endpoints:

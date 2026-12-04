@@ -50,6 +50,10 @@ abstract class AcceptanceTestBase {
     @Value("${local.server.port}")
     int port;
 
+    /** Spec 013 (AC-152): REST y STOMP viven bajo el contexto del servlet. */
+    @Value("${server.servlet.context-path:}")
+    String contextPath;
+
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     // ------------------------------------------------------------------ HTTP
@@ -95,11 +99,11 @@ abstract class AcceptanceTestBase {
     }
 
     String baseUrl() {
-        return "http://localhost:" + port;
+        return "http://localhost:" + port + contextPath;
     }
 
     String wsUrl() {
-        return "ws://localhost:" + port + "/ws";
+        return "ws://localhost:" + port + contextPath + "/ws";
     }
 
     Resp get(String path, String... headers) {

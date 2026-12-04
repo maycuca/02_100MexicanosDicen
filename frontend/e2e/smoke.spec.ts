@@ -3,7 +3,7 @@ import { createRoomFromTitle, GAME_TITLE_RE, logo, menuItem } from './support/ti
 
 // Prueba de humo (T010; T822: pantalla de título de la spec 003). Requiere el backend en :8080 (crear sala y QR).
 test('la página principal carga con el título del juego (AC-55 · AC-61)', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/cienMexicanos/') // spec 013
   await expect(logo(page)).toBeVisible()
   await expect(page).toHaveTitle(GAME_TITLE_RE)
   await expect(menuItem(page, 'EMPEZAR')).toBeVisible()
@@ -11,7 +11,7 @@ test('la página principal carga con el título del juego (AC-55 · AC-61)', asy
 })
 
 test('un jugador puede abrir la página de unirse', async ({ page }) => {
-  await page.goto('/join/KDMZ')
+  await page.goto('/cienMexicanos/join/KDMZ')
   await expect(page.getByRole('heading', { name: 'Sala KDMZ' })).toBeVisible()
 })
 

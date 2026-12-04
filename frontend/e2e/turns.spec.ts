@@ -308,7 +308,7 @@ test.describe('T725 experiencia de juego: TV + presentador + 2 jugadores', () =>
       }
       expect(await p1.page.evaluate((c) => localStorage.getItem(`cm:player:${c}`), t.code)).toBeNull()
       // AC-123: la TV vuelve al menú principal, sin "¡Gracias por jugar!"
-      await expect(tv.page).toHaveURL(/\/$/)
+      await expect(tv.page).toHaveURL(/\/cienMexicanos\/?$/) // spec 013
       await expect(tv.page.getByRole('button', { name: /empezar/i })).toBeVisible()
       expect(await tv.page.evaluate((c) => localStorage.getItem(`cm:presenter:${c}`), t.code)).toBeNull()
       // spec 007 AC-118: "Cerrar ventana" en el presentador (y jugadores) en lugar de "Menú principal"
@@ -336,7 +336,7 @@ test.describe('T725 experiencia de juego: TV + presentador + 2 jugadores', () =>
       // AC-53 el presentador silencia y reactiva el sonido de la TV (se verifica en el estado de la sala;
       // el aviso visual "Silenciado por el presentador" vive en el tablero y lo cubre Vitest).
       const soundEnabled = async () =>
-        (await (await tv.page.request.get(`http://localhost:5173/api/rooms/${code}`)).json()).soundEnabled as boolean
+        (await (await tv.page.request.get(`http://localhost:5173/cienMexicanos/api/rooms/${code}`)).json()).soundEnabled as boolean
       await host.page.goto(pathOf(await qrUrl(tv.page, 'Presentador')))
       await expect(host.page.getByText('Sala de espera')).toBeVisible()
       // AC-107: switch "Sonido de la TV"

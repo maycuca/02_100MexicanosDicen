@@ -25,7 +25,7 @@ type RoomSnapshot = { totalRounds: number; targetScore: number; turnSeconds: num
 
 /** Snapshot público de la sala por el proxy de Vite (GET /api/rooms/{code}). */
 async function roomState(page: Page, code: string): Promise<RoomSnapshot> {
-  const res = await page.request.get(`/api/rooms/${code}`)
+  const res = await page.request.get(`/cienMexicanos/api/rooms/${code}`)
   expect(res.ok()).toBe(true)
   return (await res.json()) as RoomSnapshot
 }
@@ -205,7 +205,7 @@ test.describe('T822 pantalla de título', () => {
     await expect(page.getByRole('button', { name: 'Preparando…' })).toHaveAttribute('aria-busy', 'true')
     const toast = page.getByRole('alert')
     await expect(toast).toContainText('No se pudo empezar')
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/cienMexicanos\/?$/)
 
     fail = false
     await toast.getByRole('button', { name: 'Reintentar' }).click()

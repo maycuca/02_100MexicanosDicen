@@ -9,6 +9,7 @@ import { session } from '../../shared/session/session'
 import { useRoomState } from '../../shared/realtime/useRoomState'
 import { orderedTeams, teamColor } from '../../shared/game/display'
 import { useJoinBaseUrl } from './useJoinBaseUrl'
+import { BASE_PATH } from '../../shared/config/basePath'
 import { Board } from './Board'
 import { GameLogo } from '../../shared/ui/GameLogo'
 import { LocalTestBanner, LocalTestLink, useLocalTestMode } from '../localtest'
@@ -32,7 +33,7 @@ export function StartScreenPage() {
   const { baseUrl: lanBaseUrl, error: lanError } = useJoinBaseUrl()
   const localTest = useLocalTestMode().enabled
   // AC-75: en prueba local las URL usan el origen de esta pestaña y no dependen de la IP detectada.
-  const baseUrl = localTest ? window.location.origin : lanBaseUrl
+  const baseUrl = localTest ? `${window.location.origin}${BASE_PATH}` : lanBaseUrl // spec 013, AC-155
   const error = localTest ? null : lanError
   const presenterToken = session.getPresenterToken(code)
   const [claimToken, setClaimToken] = useState(() => session.getPresenterClaim(code))

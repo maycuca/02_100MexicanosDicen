@@ -55,7 +55,7 @@ export async function expectSelected(item: Locator) {
 }
 
 export async function openTitle(page: Page) {
-  await page.goto('/')
+  await page.goto('/cienMexicanos/') // spec 013
   await expect(logo(page)).toBeVisible()
   await expect(menuItem(page, 'EMPEZAR')).toBeVisible()
 }

@@ -46,13 +46,13 @@ describe('pantalla de inicio (US-10)', () => {
     const presenter = screen.getByRole('region', { name: 'QR Presentador' })
     const players = screen.getByRole('region', { name: 'QR Jugadores' })
 
-    expect(await within(presenter).findByText('http://192.168.1.42:5173/host/KDMZ?claim=claim-123')).toBeInTheDocument()
-    expect(within(players).getByText('http://192.168.1.42:5173/join/KDMZ')).toBeInTheDocument()
+    expect(await within(presenter).findByText('http://192.168.1.42:5173/cienMexicanos/host/KDMZ?claim=claim-123')).toBeInTheDocument()
+    expect(within(players).getByText('http://192.168.1.42:5173/cienMexicanos/join/KDMZ')).toBeInTheDocument()
   })
 
   it('AC-68 · AC-69 · AC-70 la pantalla de QR no muestra código de sala, IP ni botón de sonido', async () => {
     renderAt('/screen/KDMZ')
-    await within(screen.getByRole('region', { name: 'QR Jugadores' })).findByText('http://192.168.1.42:5173/join/KDMZ')
+    await within(screen.getByRole('region', { name: 'QR Jugadores' })).findByText('http://192.168.1.42:5173/cienMexicanos/join/KDMZ')
     expect(screen.queryByLabelText('Código de sala')).toBeNull()
     expect(screen.queryByLabelText('IP de la red')).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -61,7 +61,7 @@ describe('pantalla de inicio (US-10)', () => {
 
   it('AC-72 el botón circular "Regresar" vuelve a la pantalla de título', async () => {
     renderAt('/screen/KDMZ')
-    await within(screen.getByRole('region', { name: 'QR Jugadores' })).findByText('http://192.168.1.42:5173/join/KDMZ')
+    await within(screen.getByRole('region', { name: 'QR Jugadores' })).findByText('http://192.168.1.42:5173/cienMexicanos/join/KDMZ')
     screen.getByRole('button', { name: 'Regresar' }).click()
     expect(await screen.findByRole('button', { name: /empezar/i })).toBeInTheDocument()
   })
@@ -69,13 +69,13 @@ describe('pantalla de inicio (US-10)', () => {
   it('AC-61 la cabecera de /screen muestra el logotipo "Lo que 100 Mexicanos dicen"', async () => {
     renderAt('/screen/KDMZ')
     expect(screen.getByRole('heading', { level: 1, name: 'Lo que 100 Mexicanos dicen' })).toBeInTheDocument()
-    await within(screen.getByRole('region', { name: 'QR Jugadores' })).findByText('http://192.168.1.42:5173/join/KDMZ')
+    await within(screen.getByRole('region', { name: 'QR Jugadores' })).findByText('http://192.168.1.42:5173/cienMexicanos/join/KDMZ')
   })
 
   it('AC-30 sin claim no muestra el QR de presentador', async () => {
     renderAt('/screen/KDMZ')
     const players = screen.getByRole('region', { name: 'QR Jugadores' })
-    await within(players).findByText('http://192.168.1.42:5173/join/KDMZ')
+    await within(players).findByText('http://192.168.1.42:5173/cienMexicanos/join/KDMZ')
     expect(within(screen.getByRole('region', { name: 'QR Presentador' })).queryByText(/\/host\//)).toBeNull()
   })
 })

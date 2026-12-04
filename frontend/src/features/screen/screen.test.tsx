@@ -55,7 +55,7 @@ describe('pantalla de la TV (T402, T405, T403)', () => {
     await screen.findByText('Presentador conectado ✓')
     await user.click(screen.getByRole('button', { name: 'Nuevo QR de presentador' }))
     const presenter = screen.getByRole('region', { name: 'QR Presentador' })
-    expect(await within(presenter).findByText('http://192.168.1.42:5173/host/KDMZ?claim=claim-2')).toBeInTheDocument()
+    expect(await within(presenter).findByText('http://192.168.1.42:5173/cienMexicanos/host/KDMZ?claim=claim-2')).toBeInTheDocument()
     expect(session.getPresenterClaim('KDMZ')).toBe('claim-2')
     expect(calls.find((c) => c.path.endsWith('/claim-token'))?.headers['X-Presenter-Token']).toBe('tv-token')
 

@@ -98,8 +98,8 @@ test.describe('T601 partida completa: TV + presentador + 2 jugadores', () => {
       // --- AC-03 / AC-30 URLs de los QR
       const hostUrl = await qrUrl(tv.page, 'Presentador')
       const joinUrl = await qrUrl(tv.page, 'Jugadores')
-      expect(hostUrl).toMatch(new RegExp(`^http://[^/]+:\\d+/host/${code}\\?claim=.+`))
-      expect(joinUrl).toMatch(new RegExp(`^http://[^/]+:\\d+/join/${code}$`))
+      expect(hostUrl).toMatch(new RegExp(`^http://[^/]+:\\d+/cienMexicanos/host/${code}\\?claim=.+`))
+      expect(joinUrl).toMatch(new RegExp(`^http://[^/]+:\\d+/cienMexicanos/join/${code}$`))
 
       // --- AC-30 el celular del presentador canjea el QR; AC-32 la TV lo refleja
       await host.page.goto(pathOf(hostUrl))

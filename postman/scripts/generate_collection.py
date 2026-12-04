@@ -911,7 +911,7 @@ def build() -> dict:
         "info": {
             "name": "Cien Mexicanos API",
             "description": (
-                "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.11.0, specs 001, 002, 003, 005, 006, 008, 010, 011 y 012). "
+                "Flujo encadenado derivado de specs/001-juego-base/contracts/openapi.yaml (v0.12.0, specs 001, 002, 003, 005, 006, 008, 010, 011, 012 y 013). "
                 "Ejecutar completo y en orden contra un backend recién levantado. Regenerar al cambiar el contrato: "
                 "python3 postman/scripts/generate_collection.py"
             ),
@@ -934,6 +934,6 @@ def build() -> dict:
 if __name__ == "__main__":
     out = ROOT / "collections" / "cien-mexicanos.postman_collection.json"
     out.write_text(json.dumps(build(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    env = {"name": "local", "values": [{"key": "baseUrl", "value": "http://localhost:8080", "enabled": True}]}
+    env = {"name": "local", "values": [{"key": "baseUrl", "value": "http://localhost:8080/cienMexicanos", "enabled": True}]}
     (ROOT / "environments" / "local.postman_environment.json").write_text(json.dumps(env, indent=2) + "\n", encoding="utf-8")
     print(f"OK → {out.relative_to(ROOT.parent)} ({len(FLOW)} peticiones)")

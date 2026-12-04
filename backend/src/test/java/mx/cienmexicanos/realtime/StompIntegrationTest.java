@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.MediaType;
@@ -45,6 +46,8 @@ class StompIntegrationTest {
     static final long TIMEOUT = 5;
 
     @LocalServerPort int port;
+    /** Spec 013 (AC-152): STOMP vive bajo el contexto del servlet. */
+    @Value("${server.servlet.context-path:}") String contextPath;
     @Autowired WebApplicationContext context;
 
     MockMvc mvc;
@@ -110,7 +113,7 @@ class StompIntegrationTest {
             connect.add(header, token);
         }
         Handler handler = new Handler();
-        StompSession session = client.connectAsync("ws://localhost:" + port + "/ws", new WebSocketHttpHeaders(),
+        StompSession session = client.connectAsync("ws://localhost:" + port + contextPath + "/ws", new WebSocketHttpHeaders(),
                 connect, handler).get(TIMEOUT, TimeUnit.SECONDS);
         sessions.add(session);
         return new Conn(session, handler);

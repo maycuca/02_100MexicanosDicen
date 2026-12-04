@@ -23,9 +23,9 @@ git clone <url-del-repo> cien-mexicanos && cd cien-mexicanos
 git switch main
 cp .env.example .env && nano .env         # PUBLIC_IP=<IP pública>
 docker compose up -d --build
-curl http://localhost/actuator/health     # {"status":"UP",...}
+curl http://localhost/cienMexicanos/actuator/health   # {"status":"UP",...}
 ```
-Abre `http://<IP pública>/` en la laptop de la TV, crea la sala y escanea los QR con celulares (con datos móviles o cualquier Wi-Fi).
+Abre `http://<IP pública>/cienMexicanos/` (spec 013; la raíz `/` responde 404) en la laptop de la TV, crea la sala y escanea los QR con celulares (con datos móviles o cualquier Wi-Fi).
 
 ## 4. Operación
 | Tarea | Comando |

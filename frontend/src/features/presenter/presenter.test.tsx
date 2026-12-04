@@ -359,7 +359,7 @@ describe('HostPage: temporizador manual y menú principal (spec 005, T1011)', ()
     await waitFor(() => expect(router.state.location.pathname).toBe('/gracias'))
     expect(await screen.findByRole('heading', { name: '¡Gracias por jugar!' })).toBeInTheDocument()
     const del = calls.find((c) => c.method === 'DELETE')
-    expect(del?.path).toBe('/api/rooms/KDMZ')
+    expect(del?.path).toBe('/cienMexicanos/api/rooms/KDMZ') // spec 013, AC-154
     expect(del?.headers['X-Presenter-Token']).toBe('tok')
     expect(session.getPresenterToken('KDMZ')).toBeNull()
   })

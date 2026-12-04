@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { BASE_PATH } from '../shared/config/basePath'
 
 export type Route = {
   method?: 'GET' | 'POST' | 'PUT'
@@ -13,7 +14,9 @@ export type FetchCall = { method: string; path: string; headers: Record<string, 
 export function mockFetch(routes: Route[]) {
   const calls: FetchCall[] = []
   const fn = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const path = typeof input === 'string' ? input : input.toString()
+    const raw = typeof input === 'string' ? input : input.toString()
+    // Spec 013: el cliente antepone el contexto; las rutas simuladas se escriben como en openapi.yaml.
+    const path = raw.startsWith(`${BASE_PATH}/`) ? raw.slice(BASE_PATH.length) : raw
     const method = (init.method ?? 'GET').toUpperCase()
     const headers = (init.headers ?? {}) as Record<string, string>
     calls.push({ method, path, headers, body: init.body ? JSON.parse(String(init.body)) : undefined })

@@ -124,7 +124,7 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
-Abre **http://localhost:5173** en la laptop conectada a la TV, pulsa **EMPEZAR** y escaneen los QR con sus celulares. 🎉
+Abre **http://localhost:5173/cienMexicanos/** en la laptop conectada a la TV, pulsa **EMPEZAR** y escaneen los QR con sus celulares. 🎉
 
 <details>
 <summary><b>¿Tienes otra versión de Java por defecto?</b></summary>
@@ -196,7 +196,7 @@ Se guardan en el navegador de la TV y caben en pantalla sin desplazarse, desde u
 02_100MexicanosDicen/
 ├── backend/            Java 25 · Spring Boot 4 · STOMP sobre WebSocket · SQLite + Flyway
 ├── frontend/           React 19 · TypeScript · Vite 8 · React Router · Web Audio
-├── specs/              Constitución y especificaciones 001–012: la fuente de verdad
+├── specs/              Constitución y especificaciones 001–013: la fuente de verdad
 ├── postman/            Colección de pruebas del contrato
 ├── docs/               Guía de despliegue en AWS y capturas de este README
 ├── Dockerfile          Imagen única: frontend compilado + backend
@@ -205,7 +205,7 @@ Se guardan en el navegador de la TV y caben en pantalla sin desplazarse, desde u
 
 - **El servidor es el árbitro.** Las reglas viven en `backend/…/game/domain` (código puro, sin framework). Los clientes solo muestran el estado que reciben.
 - **Tiempo real.** Cada cambio se publica por STOMP con un número de versión, así la TV y los celulares nunca muestran un estado viejo.
-- **Contrato primero.** La API está descrita en [OpenAPI](specs/001-juego-base/contracts/openapi.yaml) y los mensajes en [AsyncAPI](specs/001-juego-base/contracts/asyncapi.yaml) (v0.11.0); los tipos del frontend se generan de ahí.
+- **Contrato primero.** La API está descrita en [OpenAPI](specs/001-juego-base/contracts/openapi.yaml) y los mensajes en [AsyncAPI](specs/001-juego-base/contracts/asyncapi.yaml) (v0.12.0); los tipos del frontend se generan de ahí.
 - **Temas con tokens.** Cada tema define sus colores en `:root[data-theme='…']` de [`theme.css`](frontend/src/shared/ui/theme.css); el tema viaja con el estado de la sala.
 - **Sonido sin archivos.** Los efectos, el júbilo del público y la música final se sintetizan con Web Audio, así que funcionan sin internet.
 
@@ -240,6 +240,7 @@ El proyecto sigue **desarrollo guiado por especificaciones (SDD)**. Primero se e
 | [010](specs/010-pantalla-y-ajustes/spec.md) | Pantalla siempre encendida, sonido activado y turnos de 10 s |
 | [011](specs/011-reiniciar-cara-a-cara/spec.md) | Reiniciar el cara a cara y temporizador que arranca con el buzzer |
 | [012](specs/012-estilo-videojuego/spec.md) | Estilo de videojuego y cinco temas elegibles |
+| [013](specs/013-contexto-cienmexicanos/spec.md) | Toda la aplicación bajo el contexto `/cienMexicanos` |
 
 ## 🗺️ Lo que viene
 
